@@ -364,8 +364,6 @@
         <div class="page-heading">
             <span>MY SERALYN ACCOUNT</span>
             <h1>Welcome, {{ $user->nama }}</h1>
-            <p>Manage your personal information and view your booking history.</p>
-        </div>
 
         @if (session('success'))
             <div class="success-message">

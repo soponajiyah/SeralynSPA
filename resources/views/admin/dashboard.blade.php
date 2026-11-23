@@ -165,7 +165,6 @@
 <header>
     <div>
         <div class="brand">SERALYN</div>
-        <p>ADMINISTRATOR DASHBOARD</p>
     </div>
 
     <nav>
@@ -196,7 +195,7 @@
 
     <section class="welcome">
         <h1>Welcome, {{ Auth::user()->nama }}</h1>
-        <p>Manage your Seralyn spa reservation system here.</p>
+        <p>ADMINISTRATOR DASHBOARD</p>
     </section>
 
     <section class="stats">
