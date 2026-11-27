@@ -621,11 +621,6 @@
                                 </p>
 
                                 <p>
-                                    Therapist:
-                                    {{ $reservation->schedule?->therapist?->nama_terapis ?? '-' }}
-                                </p>
-
-                                <p>
                                     Room:
                                     {{ $reservation->schedule?->room?->nomor_kamar ?? '-' }}
                                 </p>
@@ -634,37 +629,13 @@
                                     Total:
                                     Rp{{ number_format($reservation->total_harga, 0, ',', '.') }}
                                 </p>
-
-                                <p>
-                                    DP:
-                                    Rp{{ number_format($reservation->payment?->dp_amount ?? 0, 0, ',', '.') }}
-                                </p>
-
                             </div>
 
-                            @if ($reservation->status_reservasi === 'awaiting_payment')
-
-                                <form
-                                    action="{{ route('customer.payment.upload', $reservation->reservation_id) }}"
-                                    method="POST"
-                                    enctype="multipart/form-data"
-                                >
-                                    @csrf
-
-                                    <label>Upload Payment Proof</label>
-
-                                    <input
-                                        type="file"
-                                        name="proof_image"
-                                        accept="image/jpeg,image/png,image/webp"
-                                        required
-                                    >
-
-                                    <button type="submit" class="save-profile-btn">
-                                        Upload Payment
-                                    </button>
-                                </form>
-
+                            {{-- VIEW RESERVATION TICKET --}}
+                            @if ($reservation->status_reservasi === 'confirmed')
+                                <a href="{{ route('customer.reservation.ticket', $reservation->reservation_id) }}">
+                                    View Reservation Ticket
+                                </a>
                             @endif
 
                             @if (in_array($reservation->status_reservasi, [
@@ -747,11 +718,6 @@
                                     {{ $reservation->schedule?->jam_mulai ?? '-' }}
                                     -
                                     {{ $reservation->schedule?->jam_selesai ?? '-' }}
-                                </p>
-
-                                <p>
-                                    Therapist:
-                                    {{ $reservation->schedule?->therapist?->nama_terapis ?? '-' }}
                                 </p>
 
                                 <p>

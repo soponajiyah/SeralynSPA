@@ -26,9 +26,13 @@ Route::get('/detail-treatment', function () {
     return view('detail-treatment');
 });
 
-Route::get('/reservation', function () {
-    return view('reservation');
-})->name('reservation');
+Route::get(
+    '/reservation',
+    [ReservationController::class, 'index']
+)
+->middleware(['auth', 'role:customer'])
+->name('reservation');
+
 
 Route::get('/account', function () {
     return redirect()->route('login');
@@ -68,12 +72,22 @@ Route::middleware('guest')->group(function () {
 });
 
 
-// AVAILABLE SCHEDULE
 
-Route::get(
-    '/reservation/available-schedules',
-    [ReservationController::class, 'availableSchedules']
-)->name('reservation.available');
+// RESERVATION AVAILABILITY
+
+Route::middleware(['auth', 'role:customer'])
+    ->prefix('reservation')
+    ->name('reservation.')
+    ->group(function () {
+
+        // Mengambil waktu yang tersedia.
+        Route::get(
+            '/available-schedules',
+            [ReservationController::class, 'availableSchedules']
+        )->name('available');
+
+    }
+);
 
 
 // CUSTOMER
@@ -89,11 +103,6 @@ Route::middleware(['auth', 'role:customer'])
         Route::put('/profile', [CustomerController::class, 'updateProfile'])
             ->name('profile.update');
 
-        Route::post(
-            '/reservation/{reservation}/payment',
-            [CustomerController::class, 'uploadPaymentProof']
-        )->name('payment.upload');
-
         Route::patch(
             '/reservation/{reservation}/cancel',
             [CustomerController::class, 'cancelReservation']
@@ -104,11 +113,14 @@ Route::middleware(['auth', 'role:customer'])
             [ReservationController::class, 'store']
         )->name('reservation.store');
 
+        Route::get(
+            '/reservation/{reservation}/ticket',
+            [ReservationController::class, 'ticket']
+        )->name('reservation.ticket');
     });
 
 
 // ADMIN
-
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
@@ -123,11 +135,6 @@ Route::middleware(['auth', 'role:admin'])
             '/reservation/{reservation}',
             [AdminReservationController::class, 'show']
         )->name('reservation.show');
-
-        Route::patch(
-            '/reservation/{reservation}/verify',
-            [AdminReservationController::class, 'verifyPayment']
-        )->name('reservation.verify');
 
         Route::patch(
             '/reservation/{reservation}/checkin',
@@ -148,6 +155,11 @@ Route::middleware(['auth', 'role:admin'])
             '/schedule',
             [AdminReservationController::class, 'schedule']
         )->name('schedule');
+
+        Route::get(
+            '/reservation/qr/{token}',
+            [AdminReservationController::class, 'findByQr']
+        )->name('reservation.qr');
 
     });
 

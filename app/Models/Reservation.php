@@ -12,8 +12,13 @@ class Reservation extends Model
 
     protected $fillable = [
         'kode_reservasi',
+        'qr_token',
         'user_id',
         'schedule_id',
+        'nama_pelanggan',
+        'no_telepon',
+        'email_pelanggan',
+        'alamat',
         'total_harga',
         'status_reservasi',
         'catatan',
@@ -44,15 +49,6 @@ class Reservation extends Model
     {
         return $this->hasMany(
             ReservationItem::class,
-            'reservation_id',
-            'reservation_id'
-        );
-    }
-
-    public function payment()
-    {
-        return $this->hasOne(
-            Payment::class,
             'reservation_id',
             'reservation_id'
         );

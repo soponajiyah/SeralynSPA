@@ -21,10 +21,8 @@ class AdminReservationController extends Controller
 
         $query = Reservation::with([
             'user',
-            'schedule.therapist',
             'schedule.room',
             'items.treatment',
-            'payment',
         ]);
 
         if ($request->filled('q')) {
@@ -52,10 +50,9 @@ class AdminReservationController extends Controller
         $totalCustomer = User::where('role', 'customer')->count();
 
         $totalReservasi = Reservation::count();
-
-        $reservasiPending = Reservation::whereIn(
+        $reservasiPending = Reservation::where(
             'status_reservasi',
-            ['awaiting_payment', 'pending_verification']
+            'confirmed'
         )->count();
 
         $reservasiSelesai = Reservation::where(
@@ -63,10 +60,12 @@ class AdminReservationController extends Controller
             'completed'
         )->count();
 
-        $reservasiBaru = Reservation::where(
-            'status_reservasi',
-            'pending_verification'
-        )->count();
+        $reservasiBaru = Reservation::whereDate(
+            'created_at',
+            today()
+        )
+        ->where('status_reservasi', 'confirmed')
+        ->count();
 
         return view('admin.dashboard', compact(
             'totalCustomer',
@@ -83,10 +82,8 @@ class AdminReservationController extends Controller
     {
         $reservation->load([
             'user',
-            'schedule.therapist',
             'schedule.room',
             'items.treatment',
-            'payment',
         ]);
 
         return view('admin.reservation-detail', compact('reservation'));
@@ -175,33 +172,80 @@ class AdminReservationController extends Controller
             ]);
 
             $reservation->schedule()->update([
-                'status' => 'available',
+                'status' => 'canceled',
             ]);
         });
 
         return back()->with('success', 'Reservasi berhasil ditolak.');
     }
 
+    
     public function schedule(Request $request)
     {
-        $query = Schedule::with([
-            'therapist',
-            'room',
-            'reservations.user',
-        ]);
+        $date = $request->query('tanggal', today()->toDateString());
 
-        if ($request->filled('tanggal')) {
-            $query->whereDate('tanggal', $request->tanggal);
-        } else {
-            $query->whereDate('tanggal', '>=', today());
+        $rooms = \App\Models\Room::whereNotIn(
+            DB::raw('LOWER(status)'),
+            ['inactive', 'nonaktif', 'tidak aktif']
+        )->orderBy('room_id')->get();
+
+        $roomSlots = [];
+
+        foreach ($rooms as $room) {
+
+            for ($minute = 9 * 60; $minute < 21 * 60; $minute += 30) {
+
+                $start = \Carbon\Carbon::parse($date)
+                    ->startOfDay()
+                    ->addMinutes($minute);
+
+                $end = $start->copy()->addMinutes(30);
+
+                $isBooked = DB::table('reservations as r')
+                    ->join(
+                        'schedules as s',
+                        's.schedule_id',
+                        '=',
+                        'r.schedule_id'
+                    )
+                    ->where('s.room_id', $room->room_id)
+                    ->whereDate('s.tanggal', $date)
+                    ->whereIn('r.status_reservasi', [
+                        'awaiting_payment',
+                        'pending_verification',
+                        'confirmed',
+                        'checked_in',
+                    ])
+                    ->where('s.jam_mulai', '<', $end->format('H:i:s'))
+                    ->where('s.jam_selesai', '>', $start->format('H:i:s'))
+                    ->exists();
+
+                $roomSlots[] = [
+                    'room' => $room->nomor_kamar,
+                    'tanggal' => $date,
+                    'jam_mulai' => $start->format('H:i'),
+                    'jam_selesai' => $end->format('H:i'),
+                    'status' => $isBooked ? 'booked' : 'available',
+                ];
+            }
         }
 
-        $schedules = $query
-            ->orderBy('tanggal')
-            ->orderBy('jam_mulai')
-            ->paginate(15)
-            ->withQueryString();
-
-        return view('admin.schedule', compact('schedules'));
+        return view('admin.schedule', compact(
+            'roomSlots',
+            'date'
+        ));
     }
+    public function findByQr(string $token)
+    {
+        $reservation = Reservation::where(
+            'qr_token',
+            $token
+        )->firstOrFail();
+
+        return redirect()->route(
+            'admin.reservation.show',
+            $reservation->reservation_id
+        );
+    }
+
 }

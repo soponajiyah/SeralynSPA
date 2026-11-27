@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -272,12 +271,8 @@
                         <tr>
 
                             <td>{{ $reservation->kode_reservasi }}</td>
-
                             <td>{{ $reservation->user?->nama ?? '-' }}</td>
-
-                            <td>
-                                {{ $reservation->schedule?->tanggal ?? '-' }}
-                            </td>
+                            <td>{{ $reservation->schedule?->tanggal ?? '-' }}</td>
 
                             <td>
                                 @foreach ($reservation->items as $item)

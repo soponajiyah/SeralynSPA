@@ -4,159 +4,401 @@ namespace App\Http\Controllers;
 
 use App\Models\Reservation;
 use App\Models\ReservationItem;
+use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\Treatment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Carbon\Carbon;
 
 class ReservationController extends Controller
 {
+    /*
+    |--------------------------------------------------------------------------
+    | HALAMAN RESERVASI
+    |--------------------------------------------------------------------------
+    */
+
+    public function index()
+    {
+        $treatments = Treatment::whereIn('status', [
+            'active',
+            'available',
+            'aktif',
+        ])->orderBy('treatment_id')->get();
+
+        return view('reservation', compact('treatments'));
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | MENGHITUNG KETERSEDIAAN ROOM
+    |--------------------------------------------------------------------------
+    */
+
+    private function roomIsAvailable(
+        int $roomId,
+        string $date,
+        string $startTime,
+        string $endTime
+    ): bool {
+        return !DB::table('reservations as r')
+            ->join(
+                'schedules as s',
+                's.schedule_id',
+                '=',
+                'r.schedule_id'
+            )
+            ->where('s.room_id', $roomId)
+            ->whereDate('s.tanggal', $date)
+            ->whereIn('r.status_reservasi', [
+                'awaiting_payment',
+                'pending_verification',
+                'confirmed',
+                'checked_in',
+            ])
+            ->where('s.jam_mulai', '<', $endTime)
+            ->where('s.jam_selesai', '>', $startTime)
+            ->exists();
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | API WAKTU DAN ROOM TERSEDIA
+    |--------------------------------------------------------------------------
+    */
+
     public function availableSchedules(Request $request)
     {
         $validated = $request->validate([
-            'tanggal' => ['required', 'date', 'after_or_equal:today'],
-            'durasi' => ['required', 'integer', 'min:1'],
+            'tanggal' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+            ],
+            'durasi' => [
+                'required',
+                'integer',
+                'min:1',
+                'max:500',
+            ],
         ]);
 
-        $schedules = Schedule::with([
-            'therapist',
-            'room',
-        ])
-        ->whereDate('tanggal', $validated['tanggal'])
-        ->where('status', 'available')
-        ->orderBy('jam_mulai')
-        ->get()
-        ->filter(function ($schedule) use ($validated) {
-            $start = Carbon::parse($schedule->jam_mulai);
-            $end = Carbon::parse($schedule->jam_selesai);
+        $date = $validated['tanggal'];
+        $duration = (int) $validated['durasi'];
 
-            return $start->diffInMinutes($end) >= $validated['durasi'];
-        })
-        ->values()
-        ->map(function ($schedule) {
-            return [
-                'schedule_id' => $schedule->schedule_id,
-                'tanggal' => $schedule->tanggal,
-                'jam_mulai' => $schedule->jam_mulai,
-                'jam_selesai' => $schedule->jam_selesai,
-                'therapist' => $schedule->therapist?->nama_terapis,
-                'room' => $schedule->room?->nomor_kamar,
-                'room_type' => $schedule->room?->tipe_kamar,
+        $rooms = Room::whereNotIn(DB::raw('LOWER(status)'), [
+            'inactive',
+            'nonaktif',
+            'tidak aktif',
+        ])->orderBy('room_id')->get();
+
+        $openingMinute = 9 * 60;
+        $closingMinute = 21 * 60;
+
+        $slots = [];
+
+        for (
+            $minute = $openingMinute;
+            $minute + $duration <= $closingMinute;
+            $minute += 30
+        ) {
+            $start = Carbon::parse($date)
+                ->startOfDay()
+                ->addMinutes($minute);
+
+            $end = $start->copy()->addMinutes($duration);
+
+            if (
+                $date === today()->toDateString() &&
+                $start->lessThanOrEqualTo(now())
+            ) {
+                continue;
+            }
+
+            $roomOptions = [];
+
+            foreach ($rooms as $room) {
+                $available = $this->roomIsAvailable(
+                    $room->room_id,
+                    $date,
+                    $start->format('H:i:s'),
+                    $end->format('H:i:s')
+                );
+
+                $roomType = strtolower($room->tipe_kamar);
+
+                $roomFee = str_contains($roomType, 'harmony')
+                    ? 20000
+                    : 0;
+
+                $roomOptions[] = [
+                    'room_id' => $room->room_id,
+                    'nomor_kamar' => $room->nomor_kamar,
+                    'tipe_kamar' => $room->tipe_kamar,
+                    'room_fee' => $roomFee,
+                    'available' => $available,
+                ];
+            }
+
+            // Waktu tidak ditampilkan jika seluruh room sudah terbooking.
+            if (collect($roomOptions)->where('available', true)->isEmpty()) {
+                continue;
+            }
+
+            $slots[] = [
+                'jam_mulai' => $start->format('H:i'),
+                'jam_selesai' => $end->format('H:i'),
+                'rooms' => $roomOptions,
             ];
-        });
+        }
 
-        return response()->json($schedules);
+        return response()->json($slots);
     }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | MENYIMPAN RESERVASI
+    |--------------------------------------------------------------------------
+    */
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'treatment_names' => ['required', 'string'],
-            'schedule_id' => ['required', 'integer'],
+            'treatment_ids' => [
+                'required',
+                'array',
+                'min:1',
+            ],
+
+            'treatment_ids.*' => [
+                'required',
+                'integer',
+                'distinct',
+                'exists:treatments,treatment_id',
+            ],
+
+            'tanggal' => [
+                'required',
+                'date',
+                'after_or_equal:today',
+            ],
+
+            'jam_mulai' => [
+                'required',
+                'date_format:H:i',
+            ],
+
+            'room_id' => [
+                'required',
+                'integer',
+                'exists:rooms,room_id',
+            ],
+
             'additional_minutes' => [
                 'required',
                 'integer',
                 'in:0,10,20,30,40,50,60',
             ],
-            'catatan' => ['nullable', 'string', 'max:1000'],
+
+            'nama_pelanggan' => [
+                'required',
+                'string',
+                'max:200',
+            ],
+
+            'no_telepon' => [
+                'required',
+                'string',
+                'max:20',
+            ],
+
+            'email_pelanggan' => [
+                'required',
+                'email',
+                'max:100',
+            ],
+
+            'alamat' => [
+                'required',
+                'string',
+                'max:1000',
+            ],
+
+            'catatan' => [
+                'nullable',
+                'string',
+                'max:1000',
+            ],
         ]);
 
-        $treatmentNames = json_decode(
-            $validated['treatment_names'],
-            true
-        );
+        $reservation = DB::transaction(function () use ($validated) {
 
-        if (
-            !is_array($treatmentNames) ||
-            count($treatmentNames) < 1 ||
-            count($treatmentNames) > 10
-        ) {
-            return back()->withErrors([
-                'treatment_names' => 'Pilihan treatment tidak valid.',
-            ]);
-        }
+            /*
+             * LOCK ROOM
+             * Mencegah dua orang memesan room yang sama
+             * pada waktu yang bertabrakan secara bersamaan.
+             */
 
-        $treatmentNames = array_values(array_unique($treatmentNames));
+            $room = Room::where('room_id', $validated['room_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        return DB::transaction(function () use (
-            $validated,
-            $treatmentNames
-        ) {
-            $schedule = Schedule::with([
-                'therapist',
-                'room',
-            ])
-            ->where('schedule_id', $validated['schedule_id'])
-            ->lockForUpdate()
-            ->firstOrFail();
-
-            if ($schedule->status !== 'available') {
-                return back()->withErrors([
-                    'schedule' => 'Jadwal sudah tidak tersedia. Silakan pilih jadwal lain.',
+            if (in_array(strtolower($room->status), [
+                'inactive',
+                'nonaktif',
+                'tidak aktif',
+            ])) {
+                throw ValidationException::withMessages([
+                    'room_id' => 'Room sedang tidak aktif.',
                 ]);
             }
+
+            /*
+             * AMBIL TREATMENT DARI DATABASE
+             */
 
             $treatments = Treatment::whereIn(
-                'nama_treatment',
-                $treatmentNames
-            )->get();
+                'treatment_id',
+                $validated['treatment_ids']
+            )
+            ->whereIn('status', [
+                'active',
+                'available',
+                'aktif',
+            ])
+            ->get();
 
-            if ($treatments->count() !== count($treatmentNames)) {
-                return back()->withErrors([
-                    'treatment_names' => 'Ada treatment yang tidak ditemukan.',
+            if ($treatments->count() !== count($validated['treatment_ids'])) {
+                throw ValidationException::withMessages([
+                    'treatment_ids' => 'Treatment tidak valid atau tidak aktif.',
                 ]);
             }
 
-            $totalDuration = $treatments->sum('durasi')
-                + $validated['additional_minutes'];
+            $treatmentDuration = (int) $treatments->sum('durasi');
 
-            $start = Carbon::parse($schedule->jam_mulai);
-            $end = Carbon::parse($schedule->jam_selesai);
+            $additionalMinutes = (int) $validated['additional_minutes'];
 
-            if ($start->diffInMinutes($end) < $totalDuration) {
-                return back()->withErrors([
-                    'schedule' => 'Durasi treatment melebihi durasi jadwal.',
-                ]);
-            }
+            $totalDuration = $treatmentDuration + $additionalMinutes;
 
-            $treatmentTotal = $treatments->sum('harga');
-
-            $additionalFee = (
-                $validated['additional_minutes'] / 10
-            ) * 20000;
-
-            $roomType = strtolower(
-                $schedule->room?->tipe_kamar ?? ''
+            $start = Carbon::createFromFormat(
+                'Y-m-d H:i',
+                $validated['tanggal'] . ' ' . $validated['jam_mulai']
             );
 
-            $roomFee = str_contains($roomType, 'harmony')
-                ? 60000
-                : 45000;
+            $end = $start->copy()->addMinutes($totalDuration);
 
-            $total = $treatmentTotal + $additionalFee + $roomFee;
+            $opening = Carbon::parse($validated['tanggal'] . ' 09:00:00');
+            $closing = Carbon::parse($validated['tanggal'] . ' 21:00:00');
+
+            if (
+                $start->lessThan($opening) ||
+                $end->greaterThan($closing)
+            ) {
+                throw ValidationException::withMessages([
+                    'jam_mulai' => 'Waktu reservasi berada di luar jam operasional.',
+                ]);
+            }
+
+            if (
+                $validated['tanggal'] === today()->toDateString() &&
+                $start->lessThanOrEqualTo(now())
+            ) {
+                throw ValidationException::withMessages([
+                    'jam_mulai' => 'Waktu tersebut sudah lewat.',
+                ]);
+            }
+
+            /*
+             * CEK BENTROK ROOM
+             */
+
+            $isAvailable = $this->roomIsAvailable(
+                $room->room_id,
+                $validated['tanggal'],
+                $start->format('H:i:s'),
+                $end->format('H:i:s')
+            );
+
+            if (!$isAvailable) {
+                throw ValidationException::withMessages([
+                    'room_id' => 'Room sudah terbooking pada waktu tersebut. Silakan pilih room atau jam lain.',
+                ]);
+            }
+
+            /*
+             * HITUNG HARGA
+             */
+
+            $treatmentTotal = (float) $treatments->sum('harga');
+
+            $additionalFee = ($additionalMinutes / 10) * 20000;
+
+            $roomType = strtolower($room->tipe_kamar);
+
+            $roomFee = str_contains($roomType, 'harmony')
+                ? 20000
+                : 0;
+
+            $totalPrice = $treatmentTotal
+                + $additionalFee
+                + $roomFee;
+
+            /*
+             * BUAT SCHEDULE BERDASARKAN RESERVASI
+             */
+
+            $schedule = Schedule::create([
+                'room_id' => $room->room_id,
+                'tanggal' => $validated['tanggal'],
+                'jam_mulai' => $start->format('H:i:s'),
+                'jam_selesai' => $end->format('H:i:s'),
+                'status' => 'booked',
+            ]);
+
+            /*
+             * BUAT RESERVATION
+             */
 
             $reservation = Reservation::create([
                 'kode_reservasi' => 'SRL-' .
                     now()->format('ymd') . '-' .
                     strtoupper(Str::random(6)),
 
+                'qr_token' => Str::random(60),
+
                 'user_id' => Auth::user()->user_id,
 
                 'schedule_id' => $schedule->schedule_id,
 
-                'total_harga' => $total,
+                'nama_pelanggan' => $validated['nama_pelanggan'],
 
-                'status_reservasi' => 'awaiting_payment',
+                'no_telepon' => $validated['no_telepon'],
 
-                'catatan' => $validated['catatan'],
+                'email_pelanggan' => $validated['email_pelanggan'],
 
-                'additional_minutes' => $validated['additional_minutes'],
+                'alamat' => $validated['alamat'],
+
+                'total_harga' => $totalPrice,
+
+                'status_reservasi' => 'confirmed',
+
+                'catatan' => $validated['catatan'] ?? null,
+
+                'additional_minutes' => $additionalMinutes,
 
                 'room_fee' => $roomFee,
             ]);
+
+            /*
+             * SIMPAN DETAIL TREATMENT
+             */
 
             foreach ($treatments as $treatment) {
                 ReservationItem::create([
@@ -167,28 +409,37 @@ class ReservationController extends Controller
                 ]);
             }
 
-            $dpPercentage = 30;
-            $dpAmount = round($total * $dpPercentage / 100, 2);
+            return $reservation;
+        }, 3);
 
-            $reservation->payment()->create([
-                'total_amount' => $total,
-                'dp_percentage' => $dpPercentage,
-                'dp_amount' => $dpAmount,
-                'payment_method' => 'bank_transfer',
-                'payment_status' => 'unpaid',
-            ]);
+        return redirect()
+            ->route('customer.reservation.ticket', $reservation->reservation_id)
+            ->with('success', 'Reservasi berhasil dibuat!');
+    }
 
-            $schedule->update([
-                'status' => 'booked',
-            ]);
 
-            return redirect()
-                ->route('customer.dashboard')
-                ->with(
-                    'success',
-                    'Reservasi berhasil dibuat. Silakan selesaikan pembayaran DP sebesar Rp' .
-                    number_format($dpAmount, 0, ',', '.')
-                );
-        });
+    /*
+    |--------------------------------------------------------------------------
+    | TIKET RESERVASI
+    |--------------------------------------------------------------------------
+    */
+
+    public function ticket(Reservation $reservation)
+    {
+        abort_unless(
+            $reservation->user_id === Auth::user()->user_id,
+            403
+        );
+
+        $reservation->load([
+            'user',
+            'schedule.room',
+            'items.treatment',
+        ]);
+
+        return view(
+            'customer.reservation-ticket',
+            compact('reservation')
+        );
     }
 }

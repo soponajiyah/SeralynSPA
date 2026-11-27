@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
 {
@@ -16,10 +17,8 @@ class CustomerController extends Controller
         $user = Auth::user();
 
         $reservations = Reservation::with([
-            'schedule.therapist',
             'schedule.room',
             'items.treatment',
-            'payment',
         ])
         ->where('user_id', $user->user_id)
         ->latest()
@@ -27,8 +26,6 @@ class CustomerController extends Controller
 
         $reservasiMendatang = $reservations->filter(function ($reservation) {
             return in_array($reservation->status_reservasi, [
-                'awaiting_payment',
-                'pending_verification',
                 'confirmed',
                 'checked_in',
             ]);
@@ -172,8 +169,6 @@ class CustomerController extends Controller
         );
 
         if (!in_array($reservation->status_reservasi, [
-            'awaiting_payment',
-            'pending_verification',
             'confirmed',
         ])) {
             return back()->withErrors([
@@ -181,13 +176,15 @@ class CustomerController extends Controller
             ]);
         }
 
-        $reservation->update([
-            'status_reservasi' => 'cancelled',
-        ]);
+        DB::transaction(function () use ($reservation) {
+            $reservation->update([
+                'status_reservasi' => 'cancelled',
+            ]);
 
-        $reservation->schedule()->update([
-            'status' => 'available',
-        ]);
+            $reservation->schedule()->update([
+                'status' => 'cancelled',
+            ]);
+        });
 
         return back()->with(
             'success',

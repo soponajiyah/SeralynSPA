@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -159,22 +158,22 @@
 
             <div class="item">
                 <small>Customer Name</small>
-                <strong>{{ $reservation->user?->nama }}</strong>
+                <strong>{{ $reservation->nama_pelanggan }}</strong>
             </div>
 
             <div class="item">
                 <small>Phone Number</small>
-                <strong>{{ $reservation->user?->no_telepon ?? '-' }}</strong>
+                <strong>{{ $reservation->no_telepon }}</strong>
             </div>
 
             <div class="item">
                 <small>Email</small>
-                <strong>{{ $reservation->user?->email }}</strong>
+                <strong>{{ $reservation->email_pelanggan }}</strong>
             </div>
 
             <div class="item">
                 <small>Address</small>
-                <strong>{{ $reservation->user?->alamat ?? '-' }}</strong>
+                <strong>{{ $reservation->alamat }}</strong>
             </div>
 
             <div class="item">
@@ -188,13 +187,6 @@
                     {{ $reservation->schedule?->jam_mulai ?? '-' }}
                     -
                     {{ $reservation->schedule?->jam_selesai ?? '-' }}
-                </strong>
-            </div>
-
-            <div class="item">
-                <small>Therapist</small>
-                <strong>
-                    {{ $reservation->schedule?->therapist?->nama_terapis ?? '-' }}
                 </strong>
             </div>
 
@@ -255,75 +247,13 @@
 
     </div>
 
-    <div class="card">
 
-        <h2>Payment Information</h2>
-
-        <div class="item">
-            <small>Payment Method</small>
-            <strong>{{ $reservation->payment?->payment_method ?? '-' }}</strong>
-        </div>
-
-        <div class="item">
-            <small>Payment Status</small>
-            <strong>
-                {{ $reservation->payment?->payment_status ?? '-' }}
-            </strong>
-        </div>
-
-        <div class="item">
-            <small>DP Amount (30%)</small>
-            <strong>
-                Rp{{ number_format($reservation->payment?->dp_amount ?? 0, 0, ',', '.') }}
-            </strong>
-        </div>
-
-        @if ($reservation->payment?->proof_image)
-
-            <p style="margin-top:20px">Payment Proof</p>
-
-            <a
-                href="{{ asset('storage/' . $reservation->payment->proof_image) }}"
-                target="_blank"
-            >
-                <img
-                    src="{{ asset('storage/' . $reservation->payment->proof_image) }}"
-                    class="proof"
-                    alt="Payment Proof"
-                >
-            </a>
-
-        @else
-
-            <p style="margin-top:20px">
-                Customer belum mengunggah bukti pembayaran.
-            </p>
-
-        @endif
-
-    </div>
 
     <div class="card">
 
         <h2>Reservation Actions</h2>
 
         <div class="actions">
-
-            @if ($reservation->status_reservasi === 'pending_verification')
-
-                <form
-                    action="{{ route('admin.reservation.verify', $reservation->reservation_id) }}"
-                    method="POST"
-                >
-                    @csrf
-                    @method('PATCH')
-
-                    <button type="submit">
-                        Verify Payment
-                    </button>
-                </form>
-
-            @endif
 
             @if ($reservation->status_reservasi === 'confirmed')
 
