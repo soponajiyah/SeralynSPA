@@ -5,7 +5,8 @@
 @section('content')
 
     <h1 class="section-title">
-        <i class="fa-solid fa-user"></i> My Profile
+        <i class="fa-solid fa-user"></i> Profile
+        <span class="badge">Account Settings</span>
     </h1>
 
     @if (session('success'))
@@ -21,6 +22,9 @@
     @endif
 
     <div class="card">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-user"></i> Profile Information</h3>
+        </div>
 
         <form
             action="{{ route('customer.profile.update') }}"
@@ -33,7 +37,9 @@
             <div class="form-grid">
 
                 <div class="form-group full">
-                    <label for="foto_profil">Profile Photo</label>
+                    <label for="foto_profil">
+                        <i class="fa-solid fa-camera"></i> Profile Photo
+                    </label>
                     <input
                         type="file"
                         id="foto_profil"
@@ -46,7 +52,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="nama">Full Name</label>
+                    <label for="nama">
+                        <i class="fa-solid fa-id-card"></i> Full Name
+                    </label>
                     <input
                         type="text"
                         id="nama"
@@ -60,7 +68,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="email">Email Address</label>
+                    <label for="email">
+                        <i class="fa-solid fa-envelope"></i> Email Address
+                    </label>
                     <input
                         type="email"
                         id="email"
@@ -74,7 +84,9 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="no_telepon">Phone Number</label>
+                    <label for="no_telepon">
+                        <i class="fa-solid fa-phone"></i> Phone Number
+                    </label>
                     <input
                         type="text"
                         id="no_telepon"
@@ -87,7 +99,9 @@
                 </div>
 
                 <div class="form-group full">
-                    <label for="alamat">Address</label>
+                    <label for="alamat">
+                        <i class="fa-solid fa-map-marker-alt"></i> Address
+                    </label>
                     <textarea
                         id="alamat"
                         name="alamat"
@@ -104,64 +118,82 @@
                 <button type="submit" class="btn">
                     <i class="fa-solid fa-save"></i> Save Changes
                 </button>
-                <a href="{{ route('home') }}" class="btn btn-outline">
-                    <i class="fa-solid fa-home"></i> Home
-                </a>
             </div>
         </form>
     </div>
 
     <div class="card">
-        <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:#40362f;margin-bottom:10px;">
+        <button type="button" class="btn btn-ghost" onclick="togglePasswordSection(this)">
             <i class="fa-solid fa-key"></i> Change Password
-        </h3>
+        </button>
 
-        <p style="color:#82786d;font-size:13px;margin-bottom:16px;">
-            Isi form berikut untuk mengganti password Anda. Biarkan kosong jika tidak ingin mengubah.
-        </p>
+        <div id="password-form" style="display: none; margin-top: 16px;">
+            <p style="color:#82786d;font-size:13px;margin-bottom:16px;">
+                Isi form berikut untuk mengganti password Anda. Biarkan kosong jika tidak ingin mengubah.
+            </p>
 
-        <form
-            action="{{ route('customer.password.update') }}"
-            method="POST"
-        >
-            @csrf
+            <form
+                action="{{ route('customer.password.update') }}"
+                method="POST"
+            >
+                @csrf
 
-            <div class="form-grid">
-                <div class="form-group">
-                    <label for="password">New Password</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        placeholder="Minimal 8 karakter"
-                        autocomplete="new-password"
-                    >
-                    @error('password')
-                        <p class="text-danger" style="font-size:12px;margin-top:7px;">{{ $message }}</p>
-                    @enderror
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="password">
+                            <i class="fa-solid fa-lock"></i> New Password
+                        </label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Minimal 8 karakter"
+                            autocomplete="new-password"
+                        >
+                        @error('password')
+                            <p class="text-danger" style="font-size:12px;margin-top:7px;">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password_confirmation">
+                            <i class="fa-solid fa-lock"></i> Confirm New Password
+                        </label>
+                        <input
+                            type="password"
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            placeholder="Ulangi password baru"
+                            autocomplete="new-password"
+                        >
+                        @error('password_confirmation')
+                            <p class="text-danger" style="font-size:12px;margin-top:7px;">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label for="password_confirmation">Confirm New Password</label>
-                    <input
-                        type="password"
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        placeholder="Ulangi password baru"
-                        autocomplete="new-password"
-                    >
-                    @error('password_confirmation')
-                        <p class="text-danger" style="font-size:12px;margin-top:7px;">{{ $message }}</p>
-                    @enderror
+                <div class="btn-group" style="margin-top:18px;">
+                    <button type="submit" class="btn">
+                        <i class="fa-solid fa-check"></i> Save Change
+                    </button>
                 </div>
-            </div>
-
-            <div class="btn-group" style="margin-top:18px;">
-                <button type="submit" class="btn">
-                    <i class="fa-solid fa-check"></i> Change Password
-                </button>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
+
+    <script>
+        function togglePasswordSection(btn) {
+            const form = btn.nextElementSibling;
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                btn.classList.add('btn-outline');
+                btn.innerHTML = '<i class="fa-solid fa-eye-slash"></i> Hide Password';
+            } else {
+                form.style.display = 'none';
+                btn.classList.remove('btn-outline');
+                btn.innerHTML = '<i class="fa-solid fa-key"></i> Change Password';
+            }
+        }
+    </script>
 
 @endsection

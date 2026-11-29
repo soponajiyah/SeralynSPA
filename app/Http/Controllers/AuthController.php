@@ -93,18 +93,20 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        if (Auth::user()->role === 'admin') {
-            return redirect()->route('admin.dashboard');
-        }
+        return $this->redirectBasedOnRole();
+    }
 
-        if (Auth::user()->role === 'customer') {
+    private function redirectBasedOnRole(): \Illuminate\Http\RedirectResponse
+    {
+        return match (Auth::user()->role) {
+            'admin' => redirect()->route('admin.dashboard'),
+            'customer' => redirect()->intended(route('customer.profile')),
+            default => $this->handleUnknownRole(),
+        };
+    }
 
-            return redirect()->intended(
-                route('customer.profile')
-            );
-
-        }
-
+    private function handleUnknownRole(): \Illuminate\Http\RedirectResponse
+    {
         Auth::logout();
 
         return redirect()->route('login')

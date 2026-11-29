@@ -64,6 +64,81 @@
             letter-spacing: 1px;
             text-transform: uppercase;
         }
+        .account-avatar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1 1 220px;
+        }
+        .account-avatar .avatar-initial {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            color: #776754;
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #e9e2d9;
+        }
+        .account-avatar img {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e9e2d9;
+            box-shadow: 0 4px 12px rgba(68, 54, 39, 0.12);
+        }
+        .account-header {
+            position: relative;
+        }
+        .account-header-action {
+            display: inline-flex;
+            align-items: center;
+        }
+        .header-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 30px;
+            background: #806b57;
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+            box-shadow: 0 6px 18px rgba(128, 107, 87, 0.4);
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+
+        .header-home-btn {
+            display: inline-flex;
+            align-items: center;    
+            padding: 9px 16px;
+            border-radius: 20px;
+            background: #beaaa0;
+            color: #3f3333;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;   
+            box-shadow: 0 6px 18px rgba(124, 119, 115, 0.16);
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
+
+        .header-action-btn:hover {
+            background: #6b5a4a;
+            transform: translateY(-1px);
+        }
+        .header-action-btn .header-action-text {
+            white-space: nowrap;
+        }
         .account-nav {
             display: flex;
             flex-wrap: wrap;
@@ -87,10 +162,6 @@
             color: #fff;
             box-shadow: inset 0 1px 4px rgba(0,0,0,.18);
         }
-        .account-nav a.active::after {
-            content: "✔";
-            font-size: 11px;
-        }
         .account-nav a:hover:not(.active) {
             color: #a38b72;
         }
@@ -111,7 +182,6 @@
             transition: .2s;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
         }
         .logout-btn:hover {
             background: #776754;
@@ -380,6 +450,64 @@
             margin-bottom: 12px;
             opacity: .5;
         }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .card-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: #40362f;
+            margin: 0;
+        }
+        .card-header h3 i {
+            color: #806b57;
+            font-size: 18px;
+        }
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid #d9cfc2;
+            color: #7a6a5a;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-ghost:hover {
+            border-color: #806b57;
+            color: #806b57;
+            background: #f3eee7;
+        }
+        .text-danger {
+            color: #b42318;
+            font-size: 12px;
+        }
+        .form-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b5a4a;
+            margin-bottom: 7px;
+        }
+        .form-group label i {
+            color: #806b57;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #806b57;
+            box-shadow: 0 0 0 3px rgba(128, 107, 87, 0.15);
+        }
         @media (max-width: 750px) {
             .account-header {
                 flex-direction: column;
@@ -427,22 +555,27 @@
 
         <div class="account-header">
 
+            <div class="account-header-action">
+                <a href="{{ route('home') }}" class="header-home-btn">
+                    <i class="fa-solid fa-home"></i>
+                    <span class="header-action-text">Home</span>
+                </a>
+            </div>
+
             <div class="account-avatar">
                 @if (Auth::user()->foto_profil)
                     <img src="{{ asset('storage/' . Auth::user()->foto_profil) }}" alt="Avatar">
                 @else
-                    <span class="name" style="font-family:'Playfair Display',serif;font-size:30px;color:#776754;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #e9e2d9;">
-                        {{ strtoupper(substr(Auth::user()->nama, 0, 1)) }}
-                    </span>
+                    <span class="avatar-initial">{{ strtoupper(substr(Auth::user()->nama, 0, 1)) }}</span>
                 @endif
-                <div>
+                <div class="avatar-info">
                     <div class="name">{{ Auth::user()->nama }}</div>
                     <div class="role">{{ ucfirst(Auth::user()->role) }}</div>
                 </div>
             </div>
 
             <nav class="account-nav">
-                <a href="{{ route('customer.profile') }}" class="{{ request()->routeIs('customer.profile') ? 'active' : '' }}">My Profile</a>
+                <a href="{{ route('customer.profile') }}" class="{{ request()->routeIs('customer.profile') ? 'active' : '' }}">Profile</a>
                 <a href="{{ route('customer.reservations') }}" class="{{ request()->routeIs('customer.reservations') ? 'active' : '' }}">My Reservation</a>
                 <a href="{{ route('customer.history') }}" class="{{ request()->routeIs('customer.history') ? 'active' : '' }}">History Reservation</a>
             </nav>

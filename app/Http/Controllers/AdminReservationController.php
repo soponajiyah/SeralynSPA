@@ -13,6 +13,12 @@ class AdminReservationController extends Controller
 {
     public function dashboard(Request $request)
     {
+        // Defense in depth: middleware 'role:admin' already protects this route,
+        // but double-check here so the controller never executes for non-admins.
+        if (Auth::check() && Auth::user()->role !== 'admin') {
+            abort(403, 'Anda tidak memiliki akses ke dashboard admin.');
+        }
+
         $periode = (int) $request->query('periode', 7);
 
         if (!in_array($periode, [7, 30])) {
