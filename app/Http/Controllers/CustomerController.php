@@ -12,39 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
 {
-    public function dashboard()
-    {
-        $user = Auth::user();
 
-        $reservations = Reservation::with([
-            'schedule.room',
-            'items.treatment',
-        ])
-        ->where('user_id', $user->user_id)
-        ->latest()
-        ->get();
-
-        $reservasiMendatang = $reservations->filter(function ($reservation) {
-            return in_array($reservation->status_reservasi, [
-                'confirmed',
-                'checked_in',
-            ]);
-        });
-
-        $riwayatSelesai = $reservations->filter(function ($reservation) {
-            return in_array($reservation->status_reservasi, [
-                'completed',
-                'cancelled',
-                'rejected',
-            ]);
-        });
-
-        return view('customer.dashboard', compact(
-            'user',
-            'reservasiMendatang',
-            'riwayatSelesai'
-        ));
-    }
 
     /**
      * Halaman PROFILE
@@ -83,41 +51,7 @@ class CustomerController extends Controller
         ));
     }
 
-    /**
-     * HALAMAN CHANGE PASSWORD
-     */
-    public function password()
-    {
-        $user = Auth::user();
 
-        return view('customer.change-password', compact('user'));
-    }
-
-    /**
-     * UPDATE PASSWORD
-     */
-    public function updatePassword(Request $request)
-    {
-        $validated = $request->validate([
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-        ]);
-
-        $user = Auth::user();
-
-        $user->password = Hash::make($validated['password']);
-
-        $user->save();
-
-        return back()->with(
-            'success',
-            'Password berhasil diubah.'
-        );
-    }
 
     /**
      * MENAMPILKAN DAFTAR RESERVASI MENDATANG
@@ -174,6 +108,32 @@ class CustomerController extends Controller
             'user',
             'riwayatSelesai'
         ));
+    }
+
+    /**
+     * UPDATE PASSWORD
+     */
+    public function updatePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
+        ]);
+
+        $user = Auth::user();
+
+        $user->password = Hash::make($validated['password']);
+
+        $user->save();
+
+        return back()->with(
+            'success',
+            'Password berhasil diubah.'
+        );
     }
 
     public function updateProfile(Request $request)

@@ -443,7 +443,6 @@
 
             <nav class="account-nav">
                 <a href="{{ route('customer.profile') }}" class="{{ request()->routeIs('customer.profile') ? 'active' : '' }}">My Profile</a>
-                <a href="{{ route('customer.password') }}" class="{{ request()->routeIs('customer.password') ? 'active' : '' }}">My Password</a>
                 <a href="{{ route('customer.reservations') }}" class="{{ request()->routeIs('customer.reservations') ? 'active' : '' }}">My Reservation</a>
                 <a href="{{ route('customer.history') }}" class="{{ request()->routeIs('customer.history') ? 'active' : '' }}">History Reservation</a>
             </nav>

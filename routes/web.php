@@ -42,19 +42,9 @@ Route::middleware(['auth', 'role:customer'])
     ->group(function () {
 
         Route::get(
-            '/dashboard',
-            [CustomerController::class, 'dashboard']
-        )->name('dashboard');
-
-        Route::get(
             '/profile',
             [CustomerController::class, 'profile']
         )->name('profile');
-
-        Route::get(
-            '/password',
-            [CustomerController::class, 'password']
-        )->name('password');
 
         Route::post(
             '/password',

@@ -153,7 +153,7 @@
 
     <button onclick="window.print()">SAVE / PRINT TICKET</button>
 
-    <button onclick="window.location.href='{{ route('customer.dashboard') }}'">
+    <button onclick="window.location.href='{{ route('customer.profile') }}'">
         MY ACCOUNT
     </button>
 

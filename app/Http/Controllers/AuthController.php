@@ -65,7 +65,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()
-        ->intended(route('customer.dashboard'))
+        ->intended(route('customer.profile'))
         ->with('success', 'Registrasi berhasil!');
     }
 
@@ -100,7 +100,7 @@ class AuthController extends Controller
         if (Auth::user()->role === 'customer') {
 
             return redirect()->intended(
-                route('customer.dashboard')
+                route('customer.profile')
             );
 
         }

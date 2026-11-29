@@ -104,12 +104,64 @@
                 <button type="submit" class="btn">
                     <i class="fa-solid fa-save"></i> Save Changes
                 </button>
-                <a href="{{ route('customer.reservations') }}" class="btn btn-outline">
-                    <i class="fa-solid fa-arrow-left"></i> Back
+                <a href="{{ route('home') }}" class="btn btn-outline">
+                    <i class="fa-solid fa-home"></i> Home
                 </a>
             </div>
         </form>
+    </div>
 
+    <div class="card">
+        <h3 style="font-family:'Playfair Display',serif;font-size:20px;color:#40362f;margin-bottom:10px;">
+            <i class="fa-solid fa-key"></i> Change Password
+        </h3>
+
+        <p style="color:#82786d;font-size:13px;margin-bottom:16px;">
+            Isi form berikut untuk mengganti password Anda. Biarkan kosong jika tidak ingin mengubah.
+        </p>
+
+        <form
+            action="{{ route('customer.password.update') }}"
+            method="POST"
+        >
+            @csrf
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="password">New Password</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Minimal 8 karakter"
+                        autocomplete="new-password"
+                    >
+                    @error('password')
+                        <p class="text-danger" style="font-size:12px;margin-top:7px;">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="form-group">
+                    <label for="password_confirmation">Confirm New Password</label>
+                    <input
+                        type="password"
+                        id="password_confirmation"
+                        name="password_confirmation"
+                        placeholder="Ulangi password baru"
+                        autocomplete="new-password"
+                    >
+                    @error('password_confirmation')
+                        <p class="text-danger" style="font-size:12px;margin-top:7px;">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="btn-group" style="margin-top:18px;">
+                <button type="submit" class="btn">
+                    <i class="fa-solid fa-check"></i> Change Password
+                </button>
+            </div>
+        </form>
     </div>
 
 @endsection
