@@ -442,4 +442,43 @@ class ReservationController extends Controller
             compact('reservation')
         );
     }
+
+    /**
+     * REBOOK: MUAT ULANG RESERVASI DARI HISTORY
+     * Menyiapkan halaman reservasi dengan treatment otomatis terpilih
+     * dari data reservasi yang akan diisi ulang.
+     */
+    public function rebook(Reservation $reservation)
+    {
+        abort_unless(
+            $reservation->user_id === Auth::user()->user_id,
+            403
+        );
+
+        $treatments = Treatment::whereIn('status', [
+            'active',
+            'available',
+            'aktif',
+        ])->orderBy('treatment_id')->get();
+
+        $rebookTreatments = $reservation->items()
+            ->load('treatment')
+            ->map(function ($item) {
+                return [
+                    'id' => $item->treatment->treatment_id,
+                    'name' => $item->treatment->nama_treatment,
+                    'duration' => (int) $item->treatment->durasi,
+                    'price' => (float) $item->treatment->harga,
+                ];
+            });
+
+        return view(
+            'reservation',
+            [
+                'treatments' => $treatments,
+                'rebook' => $reservation,
+                'rebookTreatments' => $rebookTreatments,
+            ]
+        );
+    }
 }

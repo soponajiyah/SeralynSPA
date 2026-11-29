@@ -295,10 +295,13 @@
 
                 <div class="treatment-grid" id="treatmentList">
 
+                    @php
+                        $rebookTreatmentIds = isset($rebookTreatments) ? $rebookTreatments->pluck('id')->toArray() : [];
+                    @endphp
                     @foreach($treatments as $treatment)
                         <button
                             type="button"
-                            class="treatment-card"
+                            class="treatment-card {{ in_array($treatment->treatment_id, $rebookTreatmentIds) ? 'selected' : '' }}"
                             data-id="{{ $treatment->treatment_id }}"
                             data-name="{{ $treatment->nama_treatment }}"
                             data-duration="{{ $treatment->durasi }}"
@@ -996,6 +999,36 @@
         }
     );
 
+@if(isset($rebook))
+    <script>
+        (function() {
+            const rebookData = @json($rebookTreatments ?? []);
+            const rebook = @json($rebook ?? null);
+
+            if (rebookData.length > 0 && rebook?.user_id === {{ Auth::id() }}) {
+                state.selectedTreatments = rebookData.map(function(item) {
+                    return {
+                        id: Number(item.id),
+                        name: item.name,
+                        duration: Number(item.duration),
+                        price: Number(item.price)
+                    };
+                });
+
+                // Tandai card yang terpilih di DOM
+                rebookData.forEach(function(item) {
+                    const card = document.querySelector('.treatment-card[data-id="' + item.id + '"]');
+                    if (card) {
+                        card.classList.add('selected');
+                    }
+                });
+
+                // Update summary
+                updateTreatmentSummary();
+            }
+        })();
+    </script>
+    @endif
 </script>
 
 </body>

@@ -34,9 +34,71 @@ Route::get(
 ->name('reservation');
 
 
-Route::get('/account', function () {
-    return redirect()->route('login');
-});
+
+// ACCOUNT PAGES
+Route::middleware(['auth', 'role:customer'])
+    ->prefix('customer')
+    ->name('customer.')
+    ->group(function () {
+
+        Route::get(
+            '/dashboard',
+            [CustomerController::class, 'dashboard']
+        )->name('dashboard');
+
+        Route::get(
+            '/profile',
+            [CustomerController::class, 'profile']
+        )->name('profile');
+
+        Route::get(
+            '/password',
+            [CustomerController::class, 'password']
+        )->name('password');
+
+        Route::post(
+            '/password',
+            [CustomerController::class, 'updatePassword']
+        )->name('password.update');
+
+        Route::put(
+            '/profile',
+            [CustomerController::class, 'updateProfile']
+        )->name('profile.update');
+
+        Route::get(
+            '/reservations',
+            [CustomerController::class, 'reservations']
+        )->name('reservations');
+
+        Route::get(
+            '/history',
+            [CustomerController::class, 'history']
+        )->name('history');
+
+    });
+
+
+// RESERVATION AVAILABILITY
+
+Route::middleware(['auth', 'role:customer'])
+    ->prefix('reservation')
+    ->name('reservation.')
+    ->group(function () {
+
+        // Mengambil waktu yang tersedia.
+        Route::get(
+            '/available-schedules',
+            [ReservationController::class, 'availableSchedules']
+        )->name('available');
+
+        // REBOOK (MENGISI ULANG RESERVASI DARI HISTORY)
+        Route::get(
+            '/rebook/{reservation}',
+            [ReservationController::class, 'rebook']
+        )->name('rebook');
+
+    });
 
 
 // AUTHENTICATION
@@ -96,12 +158,6 @@ Route::middleware(['auth', 'role:customer'])
     ->prefix('customer')
     ->name('customer.')
     ->group(function () {
-
-        Route::get('/dashboard', [CustomerController::class, 'dashboard'])
-            ->name('dashboard');
-
-        Route::put('/profile', [CustomerController::class, 'updateProfile'])
-            ->name('profile.update');
 
         Route::patch(
             '/reservation/{reservation}/cancel',

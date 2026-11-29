@@ -20,7 +20,7 @@
                     ADMIN DASHBOARD
                 </a>
             @else
-                <a href="{{ route('customer.dashboard') }}" class="header-account">
+                <a href="{{ route('customer.profile') }}" class="header-account">
                 @if (Auth::user()->foto_profil)
 
                     <img
