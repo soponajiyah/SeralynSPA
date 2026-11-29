@@ -278,16 +278,15 @@
 
 .drawer-account a {
     flex: 1;
-    padding: 12px 8px;
-
+    padding: 14px 10px;
     color: white;
     text-align: center;
     text-decoration: none;
-    font-size: 12px;
-
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-size: 13px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 30px;
     transition: 0.3s ease;
+    cursor: pointer;
 }
 
 .drawer-account a:last-child {
@@ -323,51 +322,27 @@
 .reservation-btn::after{
     display:none;
 }
-
 .wa-btn{
-
     position:fixed;
-
     bottom:35px;
     right:35px;
-
     width:60px;
     height:60px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #d4af37,
-            #f3d06c
-        );
-
+    background:linear-gradient(135deg, #d4af37, #f3d06c);
     border-radius:50%;
-
     display:flex;
-
     justify-content:center;
     align-items:center;
-
     color:white;
-
     font-size:28px;
-
     z-index:999;
-
     text-decoration:none;
-
-    box-shadow:
-        0 8px 25px rgba(212,175,55,.35);
-
+    box-shadow:0 8px 25px rgba(212,175,55,.35);
     transition:.4s;
-
 }
 .wa-btn:hover{
-
     transform:scale(1.15) translateY(-8px);
-
 }
-
 
 @media (max-width: 1000px) {
     .seralyn-header {
@@ -375,17 +350,14 @@
         min-height: 72px;
         padding: 0 22px;
     }
-
     .seralyn-header .desktop-nav,
     .seralyn-header .account {
         display: none;
     }
-
     .seralyn-header .logo img {
         width: 145px;
         height: auto;
     }
-
     .mobile-menu-btn {
         display: flex;
     }
@@ -398,17 +370,14 @@
         min-height: 65px;
         padding: 0 17px;
     }
-
     .seralyn-header .logo img {
         width: 125px;
     }
-
     .mobile-menu-btn {
         width: 40px;
         height: 40px;
         font-size: 18px;
     }
-
     .mobile-drawer {
         padding: 28px 22px;
     }

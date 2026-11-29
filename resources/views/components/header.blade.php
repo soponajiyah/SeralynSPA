@@ -39,11 +39,6 @@
 
             </a>
             @endif
-        @else
-
-            <a href="{{ route('login') }}">
-                LOGIN / SIGNUP
-            </a>
         @endauth
     </div>
 
@@ -57,6 +52,7 @@
     >
         <i class="fa-solid fa-bars"></i>
     </button>
+
 </header>
 
 <div class="mobile-overlay" id="mobileOverlay"></div>
@@ -105,7 +101,8 @@
     </div>
 
     <div class="drawer-account">
-        <a href="{{ url('/account') }}">Login / Signup</a>
+        <a href="{{ route('login') }}" class="login-btn">LOGIN</a>
+        <a href="{{ route('register') }}" class="signup-btn">SIGNUP</a>
     </div>
 
     <div class="drawer-footer">

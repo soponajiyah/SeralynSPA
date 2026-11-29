@@ -77,6 +77,10 @@
         }
 
         .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
             background: #fff;
             border: 1px solid #e9e2d9;
             padding: 9px 15px;
@@ -94,6 +98,15 @@
             border: 1px solid #e9e2d9;
             padding: 25px;
             margin-bottom: 20px;
+        }
+
+        .panel--step2 {
+            background: #f6f2ec;
+            border: 1px solid #e9e2d9;
+            border-left: 4px solid #806b57;
+            padding: 26px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(64, 54, 47, .07);
         }
 
         .panel h2 {
@@ -228,8 +241,30 @@
         }
 
         .choice-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             text-align: center;
             min-height: 75px;
+            border: 1px solid #e9e2d9;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            transition: .2s;
+            padding: 12px 14px;
+            gap: 3px;
+        }
+
+        .choice-card:hover:not(:disabled) {
+            border-color: #cdb9a6;
+            background: #faf5ee;
+        }
+
+        .choice-card.selected {
+            border: 2px solid #806b57;
+            background: #f0e7dd;
+            border-radius: 8px;
         }
 
         .choice-card:disabled {
@@ -261,6 +296,11 @@
             padding: 13px 25px;
             cursor: pointer;
             font: inherit;
+        }
+
+        .btn--step2 {
+            background: #6d544a;
+            font-weight: 600;
         }
 
         .btn.secondary {
@@ -339,13 +379,18 @@
             margin: 10px 0;
         }
 
-        @media(max-width: 750px) {
+        @media(max-width: 768px) {
             .treatment-grid,
             .choice-grid {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, 1fr);
             }
 
-            h1 { font-size: 35px; }
+            .step-number {
+                padding: 7px 11px;
+                min-height: 44px;
+            }
+
+            .panel { padding: 20px; }
         }
 
         @media(max-width: 480px) {
@@ -354,9 +399,17 @@
                 grid-template-columns: 1fr;
             }
 
-            .panel { padding: 17px; }
-            .actions { flex-direction: column; }
-            .btn { width: 100%; }
+            .steps { gap: 8px; margin-bottom: 28px; }
+
+            .step-number {
+                padding: 7px 10px;
+                min-height: 44px;
+            }
+
+            .panel { padding: 16px; }
+            .actions { gap: 10px; }
+            .field { margin-bottom: 14px; }
+            .page { padding: 26px 16px 52px; }
         }
     </style>
 </head>
@@ -378,12 +431,11 @@
     </p>
 
     <div class="steps">
-        <span class="step-number active" id="stepLabel1">01 Treatment</span>
-        <span class="step-number" id="stepLabel2">02 Date</span>
-        <span class="step-number" id="stepLabel3">03 Time</span>
-        <span class="step-number" id="stepLabel4">04 Room</span>
-        <span class="step-number" id="stepLabel5">05 Additional Time</span>
-        <span class="step-number" id="stepLabel6">06 Details</span>
+        <button type="button" class="step-number active" id="stepLabel1" onclick="showStep(1)">01 Treatment</button>
+        <button type="button" class="step-number" id="stepLabel2" onclick="showStep(2)">02 Date & Time</button>
+        <button type="button" class="step-number" id="stepLabel3" onclick="showStep(3)">03 Room</button>
+        <button type="button" class="step-number" id="stepLabel4" onclick="showStep(4)">04 Additional Time</button>
+        <button type="button" class="step-number" id="stepLabel5" onclick="showStep(5)">05 Details</button>
     </div>
 
     <form
@@ -464,12 +516,12 @@
         </section>
 
 
-        <!-- STEP 2: DATE -->
+        <!-- STEP 2: DATE & TIME (combined) -->
 
         <section class="step-content" id="step2">
-            <div class="panel">
-                <h2>Choose Your Date</h2>
-                <p class="hint">Select your preferred reservation date.</p>
+            <div class="panel panel--step2">
+                <h2>02 Date & Time</h2>
+                <p class="hint">Select your preferred reservation date. Then choose an available time slot.</p>
 
                 <div class="field">
                     <label for="reservationDate">Reservation Date</label>
@@ -478,15 +530,20 @@
                         id="reservationDate"
                         min="{{ now()->toDateString() }}"
                         required
+                        onchange="goToTime()"
                     >
                 </div>
+
+                <p id="timeMessage" class="message">
+                    Select your preferred date first.
+                </p>
+                <div class="choice-grid" id="timeList"></div>
 
                 <div class="actions">
                     <button type="button" class="btn secondary" onclick="showStep(1)">
                         Back
                     </button>
-
-                    <button type="button" class="btn" onclick="goToTime()">
+                    <button type="button" class="btn btn--step2" onclick="goToTime()">
                         Continue
                     </button>
                 </div>
@@ -494,33 +551,9 @@
         </section>
 
 
-        <!-- STEP 3: TIME -->
+        <!-- STEP 3: ROOM -->
 
         <section class="step-content" id="step3">
-            <div class="panel">
-                <h2>Choose Your Time</h2>
-                <p class="hint">
-                    Only times with at least one available room are displayed.
-                </p>
-
-                <p id="timeMessage" class="message">
-                    Select a date first.
-                </p>
-
-                <div class="choice-grid" id="timeList"></div>
-
-                <div class="actions">
-                    <button type="button" class="btn secondary" onclick="showStep(2)">
-                        Back
-                    </button>
-                </div>
-            </div>
-        </section>
-
-
-        <!-- STEP 4: ROOM -->
-
-        <section class="step-content" id="step4">
             <div class="panel">
                 <h2>Choose Your Room</h2>
                 <p class="hint">
@@ -532,7 +565,7 @@
                 <div class="choice-grid" id="roomList"></div>
 
                 <div class="actions">
-                    <button type="button" class="btn secondary" onclick="showStep(3)">
+                    <button type="button" class="btn secondary" onclick="showStep(2)">
                         Back
                     </button>
 
@@ -544,9 +577,9 @@
         </section>
 
 
-        <!-- STEP 5: ADDITIONAL TIME -->
+        <!-- STEP 4: ADDITIONAL TIME -->
 
-        <section class="step-content" id="step5">
+        <section class="step-content" id="step4">
             <div class="panel">
                 <h2>Additional Time</h2>
                 <p class="hint">
@@ -572,7 +605,7 @@
                 <div class="summary" id="priceSummary"></div>
 
                 <div class="actions">
-                    <button type="button" class="btn secondary" onclick="showStep(4)">
+                    <button type="button" class="btn secondary" onclick="showStep(3)">
                         Back
                     </button>
 
@@ -584,9 +617,9 @@
         </section>
 
 
-        <!-- STEP 6: CUSTOMER DETAILS -->
+        <!-- STEP 5: CUSTOMER DETAILS -->
 
-        <section class="step-content" id="step6">
+        <section class="step-content" id="step5">
             <div class="panel">
                 <h2>Complete Your Reservation</h2>
                 <p class="hint">Please check your reservation and complete your details.</p>
@@ -645,7 +678,7 @@
                 </div>
 
                 <div class="actions">
-                    <button type="button" class="btn secondary" onclick="showStep(5)">
+                    <button type="button" class="btn secondary" onclick="showStep(4)">
                         Back
                     </button>
 
@@ -790,8 +823,6 @@
 
         document.getElementById('tanggalInput').value = date;
 
-        showStep(3);
-
         await loadAvailableTimes();
     }
 
@@ -850,7 +881,7 @@
                     document.getElementById('jamInput').value = state.time;
 
                     renderRooms(slot);
-                    showStep(4);
+                    showStep(3);
                 });
 
                 container.appendChild(button);
@@ -916,7 +947,7 @@
         }
 
         renderPriceSummary();
-        showStep(5);
+        showStep(4);
     }
 
 
@@ -1033,12 +1064,12 @@
     function goToDetails() {
         if (!state.room || !state.time) {
             alert('Please select a time and room.');
-            showStep(3);
+            showStep(2);
             return;
         }
 
         renderFinalSummary();
-        showStep(6);
+        showStep(5);
     }
 
 

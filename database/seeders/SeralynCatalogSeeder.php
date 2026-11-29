@@ -28,7 +28,7 @@ class SeralynCatalogSeeder extends Seeder
             ];
         }
 
-        for ($i = 1; $i <= 5; $i++) {
+        for ($i = 1; $i <= 6; $i++) {
             $rooms[] = [
                 'tipe_kamar' => 'Harmony Room',
                 'nomor_kamar' => 'Harmony Room ' . $i,

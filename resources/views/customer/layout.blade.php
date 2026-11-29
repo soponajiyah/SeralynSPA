@@ -37,7 +37,7 @@
             gap: 18px;
             padding: 22px 26px;
             border-bottom: 1px solid #e9e2d9;
-            background: #fbfaf8;
+            background: #d4af37d7;
         }
         .account-avatar {
             display: flex;
@@ -54,13 +54,13 @@
         }
         .account-avatar .name {
             font-family: 'Playfair Display', serif;
-            font-size: 19px;
+            font-size: 24px;
             font-weight: 600;
-            color: #40362f;
+            color: #4d3a2b;
         }
         .account-avatar .role {
             font-size: 11px;
-            color: #9a826a;
+            color: #351e07;
             letter-spacing: 1px;
             text-transform: uppercase;
         }
@@ -120,7 +120,7 @@
             align-items: center;    
             padding: 9px 16px;
             border-radius: 20px;
-            background: #beaaa0;
+            background: #ffe7a6;
             color: #3f3333;
             text-decoration: none;
             font-size: 13px;
@@ -151,14 +151,15 @@
             text-decoration: none;
             font-size: 13px;
             font-weight: 600;
-            color: #7a6a5a;
+            color: #302418;
+            border: 1px solid #9b612b;
             transition: .2s;
             display: inline-flex;
             align-items: center;
             gap: 8px;
         }
         .account-nav a.active {
-            background: #806b57;
+            background: #9b612b;
             color: #fff;
             box-shadow: inset 0 1px 4px rgba(0,0,0,.18);
         }
@@ -171,8 +172,8 @@
         }
         .logout-btn {
             padding: 10px 16px;
-            border: 1px solid #d9cfc2;
-            border-radius: 6px;
+            border: 1px solid #9b612b;
+            border-radius: 20px;
             background: transparent;
             color: #c0392b;
             cursor: pointer;
@@ -184,7 +185,7 @@
             align-items: center;
         }
         .logout-btn:hover {
-            background: #776754;
+            background: #9b612b;
             color: #fff;
         }
         .account-content {
@@ -251,17 +252,17 @@
         }
         .card .row .value.strong {
             font-weight: 700;
-            color: #40362f;
+            color: #9b612b;
         }
         .card .row .value.right {
             text-align: right;
         }
         .btn {
             border: 0;
-            background: #806b57;
+            background: #9b612b;
             color: #fff;
             padding: 11px 20px;
-            border-radius: 7px;
+            border-radius: 20px;
             cursor: pointer;
             font: inherit;
             font-weight: 600;
@@ -270,7 +271,7 @@
             transition: .2s;
         }
         .btn:hover {
-            background: #6b5a4a;
+            background: #9b612b;
         }
         .btn-outline {
             background: transparent;
@@ -471,7 +472,7 @@
             border: 1px solid #d9cfc2;
             color: #7a6a5a;
             padding: 12px 20px;
-            border-radius: 8px;
+            border-radius: 20pxpx;
             font-weight: 600;
             cursor: pointer;
             transition: 0.2s;
@@ -558,7 +559,7 @@
             <div class="account-header-action">
                 <a href="{{ route('home') }}" class="header-home-btn">
                     <i class="fa-solid fa-home"></i>
-                    <span class="header-action-text">Home</span>
+                    <span class="header-action-text">⮜ Home</span>
                 </a>
             </div>
 

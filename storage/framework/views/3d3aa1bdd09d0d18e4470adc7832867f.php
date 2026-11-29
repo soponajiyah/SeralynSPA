@@ -77,6 +77,10 @@
         }
 
         .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
             background: #fff;
             border: 1px solid #e9e2d9;
             padding: 9px 15px;
@@ -94,6 +98,15 @@
             border: 1px solid #e9e2d9;
             padding: 25px;
             margin-bottom: 20px;
+        }
+
+        .panel--step2 {
+            background: #f6f2ec;
+            border: 1px solid #e9e2d9;
+            border-left: 4px solid #806b57;
+            padding: 26px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(64, 54, 47, .07);
         }
 
         .panel h2 {
@@ -228,8 +241,30 @@
         }
 
         .choice-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             text-align: center;
             min-height: 75px;
+            border: 1px solid #e9e2d9;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            transition: .2s;
+            padding: 12px 14px;
+            gap: 3px;
+        }
+
+        .choice-card:hover:not(:disabled) {
+            border-color: #cdb9a6;
+            background: #faf5ee;
+        }
+
+        .choice-card.selected {
+            border: 2px solid #806b57;
+            background: #f0e7dd;
+            border-radius: 8px;
         }
 
         .choice-card:disabled {
@@ -261,6 +296,11 @@
             padding: 13px 25px;
             cursor: pointer;
             font: inherit;
+        }
+
+        .btn--step2 {
+            background: #6d544a;
+            font-weight: 600;
         }
 
         .btn.secondary {
@@ -339,13 +379,18 @@
             margin: 10px 0;
         }
 
-        @media(max-width: 750px) {
+        @media(max-width: 768px) {
             .treatment-grid,
             .choice-grid {
-                grid-template-columns: 1fr 1fr;
+                grid-template-columns: repeat(2, 1fr);
             }
 
-            h1 { font-size: 35px; }
+            .step-number {
+                padding: 7px 11px;
+                min-height: 44px;
+            }
+
+            .panel { padding: 20px; }
         }
 
         @media(max-width: 480px) {
@@ -354,9 +399,17 @@
                 grid-template-columns: 1fr;
             }
 
-            .panel { padding: 17px; }
-            .actions { flex-direction: column; }
-            .btn { width: 100%; }
+            .steps { gap: 8px; margin-bottom: 28px; }
+
+            .step-number {
+                padding: 7px 10px;
+                min-height: 44px;
+            }
+
+            .panel { padding: 16px; }
+            .actions { gap: 10px; }
+            .field { margin-bottom: 14px; }
+            .page { padding: 26px 16px 52px; }
         }
     </style>
 </head>
@@ -364,7 +417,7 @@
 <body>
 
 <div class="page-top">
-    <a href="http://localhost:8899" class="home-link">
+    <a href="<?php echo e(route('home')); ?>" class="home-link">
         <span class="home-icon">←</span>
         Home
     </a>
@@ -378,20 +431,20 @@
     </p>
 
     <div class="steps">
-        <span class="step-number active" id="stepLabel1">01 Treatment</span>
-        <span class="step-number" id="stepLabel2">02 Date</span>
-        <span class="step-number" id="stepLabel3">03 Time</span>
-        <span class="step-number" id="stepLabel4">04 Room</span>
-        <span class="step-number" id="stepLabel5">05 Additional Time</span>
-        <span class="step-number" id="stepLabel6">06 Details</span>
+        <button type="button" class="step-number active" id="stepLabel1" onclick="showStep(1)">01 Treatment</button>
+        <button type="button" class="step-number" id="stepLabel2" onclick="showStep(2)">02 Date & Time</button>
+        <button type="button" class="step-number" id="stepLabel3" onclick="showStep(3)">03 Room</button>
+        <button type="button" class="step-number" id="stepLabel4" onclick="showStep(4)">04 Additional Time</button>
+        <button type="button" class="step-number" id="stepLabel5" onclick="showStep(5)">05 Details</button>
     </div>
 
     <form
         id="reservationForm"
-        action="http://localhost:8899/customer/reservation"
+        action="<?php echo e(route('customer.reservation.store')); ?>"
         method="POST"
     >
-        <input type="hidden" name="_token" value="buKToLWa20hO4LEoWBhjZjT3IdayqFLp3uB2F49Q" autocomplete="off">
+        <?php echo csrf_field(); ?>
+
         <input type="hidden" name="tanggal" id="tanggalInput">
         <input type="hidden" name="jam_mulai" id="jamInput">
         <input type="hidden" name="room_id" id="roomInput">
@@ -406,424 +459,48 @@
 
                 <div class="treatment-grid" id="treatmentList">
 
-                                                                <button
+                    <?php
+                        $rebookTreatmentIds = isset($rebookTreatments) ? $rebookTreatments->pluck('id')->toArray() : [];
+                    ?>
+                    <?php $__currentLoopData = $treatments; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $treatment): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <button
                             type="button"
-                            class="treatment-card "
-                            data-id="1"
-                            data-name="Serenity Head &amp; Shoulder Escape"
-                            data-duration="60"
-                            data-price="300000.00"
+                            class="treatment-card <?php echo e(in_array($treatment->treatment_id, $rebookTreatmentIds) ? 'selected' : ''); ?>"
+                            data-id="<?php echo e($treatment->treatment_id); ?>"
+                            data-name="<?php echo e($treatment->nama_treatment); ?>"
+                            data-duration="<?php echo e($treatment->durasi); ?>"
+                            data-price="<?php echo e($treatment->harga); ?>"
                         >
                             <div class="treatment-thumb">
                                 <img
-                                    src="http://localhost:8899/assets/img/Serenity%20Head%20%26%20Shoulder%20Escape.png"
-                                    alt="Serenity Head &amp; Shoulder Escape"
+                                    src="<?php echo e(asset('assets/img/' . rawurlencode($treatment->foto))); ?>"
+                                    alt="<?php echo e($treatment->nama_treatment); ?>"
                                     loading="lazy"
                                 >
                             </div>
                             <div class="treatment-body">
-                                <h3>Serenity Head &amp; Shoulder Escape</h3>
-                                <p>60 minutes</p>
+                                <h3><?php echo e($treatment->nama_treatment); ?></h3>
+                                <p><?php echo e($treatment->durasi); ?> minutes</p>
                                 <div class="treatment-price">
-                                    <strong>Rp300.000</strong>
+                                    <strong>Rp<?php echo e(number_format($treatment->harga, 0, ',', '.')); ?></strong>
                                 </div>
                             </div>
                         </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="2"
-                            data-name="Foot Harmony Reflexology"
-                            data-duration="60"
-                            data-price="260000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Foot%20Harmony%20Reflexology.png"
-                                    alt="Foot Harmony Reflexology"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Foot Harmony Reflexology</h3>
-                                <p>60 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp260.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="3"
-                            data-name="Lavender Dream Hand Ritual"
-                            data-duration="60"
-                            data-price="260000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Lavender%20Dream%20Hand%20Ritual.png"
-                                    alt="Lavender Dream Hand Ritual"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Lavender Dream Hand Ritual</h3>
-                                <p>60 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp260.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="4"
-                            data-name="Golden Jasmine Relaxation"
-                            data-duration="40"
-                            data-price="330000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Golden%20Jasmine%20Relaxation.png"
-                                    alt="Golden Jasmine Relaxation"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Golden Jasmine Relaxation</h3>
-                                <p>40 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp330.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="5"
-                            data-name="Warm Candle Therapy"
-                            data-duration="60"
-                            data-price="420000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Warm%20Candle%20Therapy.png"
-                                    alt="Warm Candle Therapy"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Warm Candle Therapy</h3>
-                                <p>60 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp420.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="6"
-                            data-name="Refreshing Herbal Compress"
-                            data-duration="60"
-                            data-price="380000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Refreshing%20Herbal%20Compress.png"
-                                    alt="Refreshing Herbal Compress"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Refreshing Herbal Compress</h3>
-                                <p>60 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp380.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="7"
-                            data-name="Volcanic Hot Stone Escape"
-                            data-duration="60"
-                            data-price="480000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Volcanic%20Hot%20Stone%20Escape.png"
-                                    alt="Volcanic Hot Stone Escape"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Volcanic Hot Stone Escape</h3>
-                                <p>60 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp480.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="8"
-                            data-name="Royal Bamboo Harmony Massage"
-                            data-duration="75"
-                            data-price="550000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Royal%20Bamboo%20Harmony%20Massage.png"
-                                    alt="Royal Bamboo Harmony Massage"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Royal Bamboo Harmony Massage</h3>
-                                <p>75 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp550.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="9"
-                            data-name="Diamond Glow Facial"
-                            data-duration="80"
-                            data-price="650000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Diamond%20Glow%20Facial.png"
-                                    alt="Diamond Glow Facial"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Diamond Glow Facial</h3>
-                                <p>80 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp650.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="10"
-                            data-name="Ultimate Collagen Lift Therapy"
-                            data-duration="80"
-                            data-price="720000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Ultimate%20Collagen%20Lift%20Therapy.png"
-                                    alt="Ultimate Collagen Lift Therapy"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Ultimate Collagen Lift Therapy</h3>
-                                <p>80 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp720.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="11"
-                            data-name="Platinum Youth Infusion"
-                            data-duration="60"
-                            data-price="780000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Platinum%20Youth%20Infusion.png"
-                                    alt="Platinum Youth Infusion"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Platinum Youth Infusion</h3>
-                                <p>60 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp780.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="12"
-                            data-name="Royal Coconut Body Polish"
-                            data-duration="60"
-                            data-price="490000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Royal%20Coconut%20Body%20Polish.png"
-                                    alt="Royal Coconut Body Polish"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Royal Coconut Body Polish</h3>
-                                <p>60 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp490.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="13"
-                            data-name="Tropical Sea Salt Body Scrub"
-                            data-duration="60"
-                            data-price="520000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Tropical%20Sea%20Salt%20Body%20Scrub.png"
-                                    alt="Tropical Sea Salt Body Scrub"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Tropical Sea Salt Body Scrub</h3>
-                                <p>60 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp520.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="14"
-                            data-name="Golden Clay Purifying Body Mask"
-                            data-duration="75"
-                            data-price="620000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Golden%20Clay%20Purifying%20Body%20Mask.png"
-                                    alt="Golden Clay Purifying Body Mask"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Golden Clay Purifying Body Mask</h3>
-                                <p>75 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp620.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="15"
-                            data-name="Royal Milk Body Wrap Ceremony"
-                            data-duration="150"
-                            data-price="1250000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Royal%20Milk%20Body%20Wrap%20Ceremony.png"
-                                    alt="Royal Milk Body Wrap Ceremony"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Royal Milk Body Wrap Ceremony</h3>
-                                <p>150 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp1.250.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="16"
-                            data-name="Japanese Sakura Healing Ritual"
-                            data-duration="150"
-                            data-price="1650000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Japanese%20Sakura%20Healing%20Ritual.png"
-                                    alt="Japanese Sakura Healing Ritual"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Japanese Sakura Healing Ritual</h3>
-                                <p>150 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp1.650.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="17"
-                            data-name="Korean Ginseng Scalp Rejuvenation"
-                            data-duration="150"
-                            data-price="1750000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Korean%20Ginseng%20Scalp%20Rejuvenation.png"
-                                    alt="Korean Ginseng Scalp Rejuvenation"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Korean Ginseng Scalp Rejuvenation</h3>
-                                <p>150 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp1.750.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                                            <button
-                            type="button"
-                            class="treatment-card "
-                            data-id="18"
-                            data-name="Thai Harmony Massage"
-                            data-duration="150"
-                            data-price="1850000.00"
-                        >
-                            <div class="treatment-thumb">
-                                <img
-                                    src="http://localhost:8899/assets/img/Thai%20Harmony%20Massage.png"
-                                    alt="Thai Harmony Massage"
-                                    loading="lazy"
-                                >
-                            </div>
-                            <div class="treatment-body">
-                                <h3>Thai Harmony Massage</h3>
-                                <p>150 minutes</p>
-                                <div class="treatment-price">
-                                    <strong>Rp1.850.000</strong>
-                                </div>
-                            </div>
-                        </button>
-                    
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
                 </div>
 
-                
+                <?php $__errorArgs = ['treatment_ids'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                    <p class="error"><?php echo e($message); ?></p>
+                <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
+
                 <div class="summary">
                     <div class="summary-row">
                         <span>Selected Treatment</span>
@@ -846,29 +523,34 @@
         </section>
 
 
-        <!-- STEP 2: DATE -->
+        <!-- STEP 2: DATE & TIME (combined) -->
 
         <section class="step-content" id="step2">
-            <div class="panel">
-                <h2>Choose Your Date</h2>
-                <p class="hint">Select your preferred reservation date.</p>
+            <div class="panel panel--step2">
+                <h2>02 Date & Time</h2>
+                <p class="hint">Select your preferred reservation date. Then choose an available time slot.</p>
 
                 <div class="field">
                     <label for="reservationDate">Reservation Date</label>
                     <input
                         type="date"
                         id="reservationDate"
-                        min="2026-11-29"
+                        min="<?php echo e(now()->toDateString()); ?>"
                         required
+                        onchange="goToTime()"
                     >
                 </div>
+
+                <p id="timeMessage" class="message">
+                    Select your preferred date first.
+                </p>
+                <div class="choice-grid" id="timeList"></div>
 
                 <div class="actions">
                     <button type="button" class="btn secondary" onclick="showStep(1)">
                         Back
                     </button>
-
-                    <button type="button" class="btn" onclick="goToTime()">
+                    <button type="button" class="btn btn--step2" onclick="goToTime()">
                         Continue
                     </button>
                 </div>
@@ -876,33 +558,9 @@
         </section>
 
 
-        <!-- STEP 3: TIME -->
+        <!-- STEP 3: ROOM -->
 
         <section class="step-content" id="step3">
-            <div class="panel">
-                <h2>Choose Your Time</h2>
-                <p class="hint">
-                    Only times with at least one available room are displayed.
-                </p>
-
-                <p id="timeMessage" class="message">
-                    Select a date first.
-                </p>
-
-                <div class="choice-grid" id="timeList"></div>
-
-                <div class="actions">
-                    <button type="button" class="btn secondary" onclick="showStep(2)">
-                        Back
-                    </button>
-                </div>
-            </div>
-        </section>
-
-
-        <!-- STEP 4: ROOM -->
-
-        <section class="step-content" id="step4">
             <div class="panel">
                 <h2>Choose Your Room</h2>
                 <p class="hint">
@@ -914,7 +572,7 @@
                 <div class="choice-grid" id="roomList"></div>
 
                 <div class="actions">
-                    <button type="button" class="btn secondary" onclick="showStep(3)">
+                    <button type="button" class="btn secondary" onclick="showStep(2)">
                         Back
                     </button>
 
@@ -926,9 +584,9 @@
         </section>
 
 
-        <!-- STEP 5: ADDITIONAL TIME -->
+        <!-- STEP 4: ADDITIONAL TIME -->
 
-        <section class="step-content" id="step5">
+        <section class="step-content" id="step4">
             <div class="panel">
                 <h2>Additional Time</h2>
                 <p class="hint">
@@ -954,7 +612,7 @@
                 <div class="summary" id="priceSummary"></div>
 
                 <div class="actions">
-                    <button type="button" class="btn secondary" onclick="showStep(4)">
+                    <button type="button" class="btn secondary" onclick="showStep(3)">
                         Back
                     </button>
 
@@ -966,9 +624,9 @@
         </section>
 
 
-        <!-- STEP 6: CUSTOMER DETAILS -->
+        <!-- STEP 5: CUSTOMER DETAILS -->
 
-        <section class="step-content" id="step6">
+        <section class="step-content" id="step5">
             <div class="panel">
                 <h2>Complete Your Reservation</h2>
                 <p class="hint">Please check your reservation and complete your details.</p>
@@ -980,7 +638,7 @@
                     <input
                         type="text"
                         name="nama_pelanggan"
-                        value="Test User"
+                        value="<?php echo e(old('nama_pelanggan', auth()->user()->nama)); ?>"
                         maxlength="200"
                         required
                     >
@@ -991,7 +649,7 @@
                     <input
                         type="text"
                         name="no_telepon"
-                        value="081234567890"
+                        value="<?php echo e(old('no_telepon', auth()->user()->no_telepon)); ?>"
                         maxlength="20"
                         required
                     >
@@ -1002,7 +660,7 @@
                     <input
                         type="email"
                         name="email_pelanggan"
-                        value="test@example.com"
+                        value="<?php echo e(old('email_pelanggan', auth()->user()->email)); ?>"
                         maxlength="100"
                         required
                     >
@@ -1014,7 +672,7 @@
                         name="alamat"
                         maxlength="1000"
                         required
-                    ></textarea>
+                    ><?php echo e(old('alamat', auth()->user()->alamat)); ?></textarea>
                 </div>
 
                 <div class="field">
@@ -1023,11 +681,11 @@
                         name="catatan"
                         maxlength="1000"
                         placeholder="Write your additional notes here..."
-                    ></textarea>
+                    ><?php echo e(old('catatan')); ?></textarea>
                 </div>
 
                 <div class="actions">
-                    <button type="button" class="btn secondary" onclick="showStep(5)">
+                    <button type="button" class="btn secondary" onclick="showStep(4)">
                         Back
                     </button>
 
@@ -1043,7 +701,7 @@
 
 
 <script>
-    const availabilityUrl = "http:\/\/localhost:8899\/reservation\/available-schedules";
+    const availabilityUrl = <?php echo json_encode(route('reservation.available'), 15, 512) ?>;
 
     const state = {
         selectedTreatments: [],
@@ -1172,8 +830,6 @@
 
         document.getElementById('tanggalInput').value = date;
 
-        showStep(3);
-
         await loadAvailableTimes();
     }
 
@@ -1232,7 +888,7 @@
                     document.getElementById('jamInput').value = state.time;
 
                     renderRooms(slot);
-                    showStep(4);
+                    showStep(3);
                 });
 
                 container.appendChild(button);
@@ -1298,7 +954,7 @@
         }
 
         renderPriceSummary();
-        showStep(5);
+        showStep(4);
     }
 
 
@@ -1415,12 +1071,12 @@
     function goToDetails() {
         if (!state.room || !state.time) {
             alert('Please select a time and room.');
-            showStep(3);
+            showStep(2);
             return;
         }
 
         renderFinalSummary();
-        showStep(6);
+        showStep(5);
     }
 
 
@@ -1509,7 +1165,37 @@
         }
     );
 
+<?php if(isset($rebook)): ?>
+    <script>
+        (function() {
+            const rebookData = <?php echo json_encode($rebookTreatments ?? [], 15, 512) ?>;
+            const rebook = <?php echo json_encode($rebook ?? null, 15, 512) ?>;
+
+            if (rebookData.length > 0 && rebook?.user_id === <?php echo e(Auth::id()); ?>) {
+                state.selectedTreatments = rebookData.map(function(item) {
+                    return {
+                        id: Number(item.id),
+                        name: item.name,
+                        duration: Number(item.duration),
+                        price: Number(item.price)
+                    };
+                });
+
+                // Tandai card yang terpilih di DOM
+                rebookData.forEach(function(item) {
+                    const card = document.querySelector('.treatment-card[data-id="' + item.id + '"]');
+                    if (card) {
+                        card.classList.add('selected');
+                    }
+                });
+
+                // Update summary
+                updateTreatmentSummary();
+            }
+        })();
+    </script>
+    <?php endif; ?>
 </script>
 
 </body>
-</html>
+</html><?php /**PATH D:\JIYH\UKK\seralyn-laravel\resources\views/reservation.blade.php ENDPATH**/ ?>
