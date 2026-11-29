@@ -23,6 +23,34 @@
             padding: 45px 22px 80px;
         }
 
+        .page-top {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 18px 22px 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .home-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #806b57;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            border: 1px solid #e9e2d9;
+            border-radius: 30px;
+            padding: 9px 16px;
+            transition: .2s;
+        }
+
+        .home-link:hover {
+            background: #f8f5ef;
+            border-color: #806b57;
+            color: #806b57;
+        }
+
         h1, h2, h3 {
             font-family: "Cormorant Garamond", serif;
             font-weight: 500;
@@ -84,42 +112,89 @@
         .treatment-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
+            gap: 16px;
         }
 
-        .treatment-card,
-        .choice-card {
+        .treatment-card {
+            position: relative;
             background: #fff;
             border: 1px solid #e9e2d9;
-            padding: 16px;
-            text-align: left;
+            border-radius: 16px;
+            padding: 0;
+            overflow: hidden;
             cursor: pointer;
-            transition: .2s;
+            display: flex;
+            flex-direction: column;
             color: #40362f;
+            text-align: left;
+            transition: .25s;
         }
 
-        .treatment-card.selected,
-        .choice-card.selected {
-            border: 1px solid #806b57;
+        .treatment-card:hover {
+            border-color: #d6c3b2;
+            transform: translateY(-4px);
+            box-shadow: 0 14px 26px rgba(128, 107, 87, .14);
+        }
+
+        .treatment-card.selected {
+            border-color: #806b57;
             background: #f8f5ef;
         }
 
-        .treatment-card h3 {
-            font-size: 21px;
-            margin-bottom: 8px;
+        .treatment-card.selected:hover {
+            box-shadow: 0 14px 26px rgba(128, 107, 87, .18);
         }
 
-        .treatment-card p,
-        .choice-card span {
+        .treatment-thumb {
+            height: 120px;
+            overflow: hidden;
+            background: #efe6db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .treatment-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
             display: block;
+            transition: .5s ease;
+        }
+
+        .treatment-card:hover .treatment-thumb img {
+            transform: scale(1.06);
+        }
+
+        .treatment-body {
+            padding: 14px 16px 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .treatment-body h3 {
+            font-size: 17px;
+            line-height: 1.25;
+            margin-bottom: 6px;
+        }
+
+        .treatment-body p {
             color: #94877c;
             font-size: 11px;
-            margin-top: 7px;
+            margin-top: 4px;
         }
 
-        .treatment-card strong {
-            display: block;
-            margin-top: 12px;
+        .treatment-price {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .treatment-price strong {
+            color: #806b57;
+            font-size: 16px;
         }
 
         .field {
@@ -224,6 +299,36 @@
             color: #806b57;
         }
 
+        .treat-details {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #e9e2d9;
+        }
+
+        .treat-details .summary-row {
+            padding: 10px 0;
+            border-bottom: 1px solid #e9e2d9;
+            font-size: 13px;
+        }
+
+        .treat-details .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .treat-name {
+            display: block;
+            color: #40362f;
+            font-weight: 500;
+        }
+
+        .treat-price {
+            display: block;
+            color: #806b57;
+            font-weight: 600;
+            margin-top: 4px;
+            text-align: right;
+        }
+
         .message {
             margin: 12px 0;
             color: #806b57;
@@ -257,6 +362,13 @@
 </head>
 
 <body>
+
+<div class="page-top">
+    <a href="{{ route('home') }}" class="home-link">
+        <span class="home-icon">←</span>
+        Home
+    </a>
+</div>
 
 <main class="page">
 
@@ -307,13 +419,20 @@
                             data-duration="{{ $treatment->durasi }}"
                             data-price="{{ $treatment->harga }}"
                         >
-                            <h3>{{ $treatment->nama_treatment }}</h3>
-
-                            <p>{{ $treatment->durasi }} minutes</p>
-
-                            <strong>
-                                Rp{{ number_format($treatment->harga, 0, ',', '.') }}
-                            </strong>
+                            <div class="treatment-thumb">
+                                <img
+                                    src="{{ asset('assets/img/' . rawurlencode($treatment->foto)) }}"
+                                    alt="{{ $treatment->nama_treatment }}"
+                                    loading="lazy"
+                                >
+                            </div>
+                            <div class="treatment-body">
+                                <h3>{{ $treatment->nama_treatment }}</h3>
+                                <p>{{ $treatment->durasi }} minutes</p>
+                                <div class="treatment-price">
+                                    <strong>Rp{{ number_format($treatment->harga, 0, ',', '.') }}</strong>
+                                </div>
+                            </div>
                         </button>
                     @endforeach
 
@@ -875,8 +994,17 @@
         document.getElementById('priceSummary').innerHTML = `
             <h3>Booking Summary</h3>
 
+            <div class="treat-details">
+                ${state.selectedTreatments.map(item => `
+                    <div class="summary-row">
+                        <span class="treat-name">${item.name}</span>
+                        <strong class="treat-price">${rupiah(item.price)}</strong>
+                    </div>
+                `).join('')}
+            </div>
+
             <div class="summary-row">
-                <span>Treatment</span>
+                <span>Treatment Total</span>
                 <strong>${rupiah(treatmentPrice())}</strong>
             </div>
 
@@ -915,16 +1043,16 @@
 
 
     function renderFinalSummary() {
-        const treatmentNames = state.selectedTreatments
-            .map(item => item.name)
-            .join(', ');
-
         document.getElementById('finalSummary').innerHTML = `
             <h3>Reservation Summary</h3>
 
-            <div class="summary-row">
-                <span>Treatment</span>
-                <strong>${treatmentNames}</strong>
+            <div class="treat-details">
+                ${state.selectedTreatments.map(item => `
+                    <div class="summary-row">
+                        <span class="treat-name">${item.name}</span>
+                        <strong class="treat-price">${rupiah(item.price)}</strong>
+                    </div>
+                `).join('')}
             </div>
 
             <div class="summary-row">
