@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+        <link rel="stylesheet" href="http://127.0.0.1:8000/assets/css/header.css">
+        <link rel="stylesheet" href="http://127.0.0.1:8000/assets/css/index.css">
+        <link rel="stylesheet" href="http://127.0.0.1:8000/assets/css/responsive-pages.css">
+        <title>SERALYN SPA</title>
+    </head>
+
+
+    <body class="home-page">
+        <div class="page-transition"></div>
+        <div class="particles">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+        <header class="seralyn-header">
+    <div class="logo">
+        <a href="http://127.0.0.1:8000">
+            <img src="http://127.0.0.1:8000/assets/img/LOGO.png" alt="Seralyn Spa">
+        </a>
+    </div>
+
+    <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="http://127.0.0.1:8000" class="active">Home</a>
+        <a href="http://127.0.0.1:8000/gallery" class="">Gallery</a>
+        <a href="http://127.0.0.1:8000/aboutus" class="">About Us</a>
+        <a href="http://127.0.0.1:8000/treatments" class="">Treatments</a>
+        <a href="http://127.0.0.1:8000/reservation" class="reservation-btn">Reservation</a>
+    </nav>
+
+    <div class="account">
+                                    <a href="http://127.0.0.1:8000/customer/profile" class="header-account">
+                    
+                    <span class="header-avatar-placeholder">
+                        T
+                    </span>
+
+                    
+                </a>
+                        </div>
+
+    <button
+        type="button"
+        class="mobile-menu-btn"
+        id="mobileMenuBtn"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+    >
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+</header>
+
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="drawer-header">
+        <span class="drawer-title">SERALYN</span>
+
+        <button
+            type="button"
+            class="drawer-close"
+            id="drawerClose"
+            aria-label="Close navigation menu"
+        >
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <p class="drawer-subtitle">Relax. Rejuvenate. Renew.</p>
+
+    <div class="drawer-links">
+        <a href="http://127.0.0.1:8000" class="active">
+            <i class="fa-solid fa-house"></i>
+            Home
+        </a>
+
+        <a href="http://127.0.0.1:8000/aboutus" class="">
+            <i class="fa-solid fa-spa"></i>
+            About Us
+        </a>
+
+        <a href="http://127.0.0.1:8000/treatments" class="">
+            <i class="fa-solid fa-leaf"></i>
+            Treatments
+        </a>
+
+        <a href="http://127.0.0.1:8000/gallery" class="">
+            <i class="fa-regular fa-images"></i>
+            Gallery
+        </a>
+
+        <a href="http://127.0.0.1:8000/reservation" class="drawer-reservation">
+            <i class="fa-regular fa-calendar-check"></i>
+            Reservation
+        </a>
+    </div>
+
+    <div class="drawer-account">
+        <a href="http://127.0.0.1:8000/login" class="login-btn">LOGIN</a>
+        <a href="http://127.0.0.1:8000/register" class="signup-btn">SIGNUP</a>
+    </div>
+
+    <div class="drawer-footer">
+        <span>YOUR MOMENT OF SERENITY</span>
+    </div>
+</aside>
+
+<script src="http://127.0.0.1:8000/assets/js/mobile-nav.js" defer></script>
+
+
+        <section class="hero">
+            <div class="overlay"></div>
+            <div class="hero-content">
+                <div class="hero-left">
+                    <span>Luxury Spa & Wellness Experience</span>
+                    <img src="http://127.0.0.1:8000/assets/img/seralynteks-logo.jpg" alt="Seralyn">
+                    <p>Serenity Meets Your Time</p>
+                    <a href="http://127.0.0.1:8000/reservation" class="reserve-btn">
+                        <button type="button">Reserve Now</button>
+                    </a>
+                </div>
+                <div class="hero-right">
+                    <img src="http://127.0.0.1:8000/assets/img/hero.jpg" alt="Spa">
+                </div>
+            </div>
+        </section>
+
+        <section class="categories reveal">
+            <div class="section-title">
+                <span>Explore Our Collection of Treatments</span>
+                <h2>Find Your Perfect Serenity</h2>
+                <p>Discover our carefully curated spa experiences designed to relax, restore, and rejuvenate your body and soul.</p>
+            </div>
+            <div class="category-grid">
+                <div class="category-card reveal-zoom">
+                    <img src="http://127.0.0.1:8000/assets/img/category1(serenity massage).jpg">
+                    <div class="category-overlay">
+                        <h3>SERENITY MASSAGE</h3>
+                        <a href="http://127.0.0.1:8000/treatments#massage" class="filter-btn" data-filter="massage">
+                            View Details
+                            <i class=>⮞</i>
+                        </a>
+                    </div>
+                </div>
+                <div class="category-card reveal-zoom">
+                    <img src="http://127.0.0.1:8000/assets/img/category2(facial).jpg">
+                    <div class="category-overlay">
+                        <h3>LUXURY FACIAL & BEAUTY THERAPY</h3>
+                        <a href="http://127.0.0.1:8000/treatments#facial" class="filter-btn" data-filter="facial">
+                            View Details
+                            <i class=>⮞</i>
+                        </a>
+                    </div>
+                </div>
+                <div class="category-card reveal-zoom">
+                    <img src="http://127.0.0.1:8000/assets/img/category3(body rituals).jpg">
+                    <div class="category-overlay">
+                        <h3>BODY RITUALS</h3>
+                        <a href="http://127.0.0.1:8000/treatments#body" class="filter-btn" data-filter="body">
+                            View Details
+                            <i class=>⮞</i>
+                        </a>
+                    </div>
+                </div>
+                <div class="category-card reveal-zoom">
+                    <img src="http://127.0.0.1:8000/assets/img/category4 (international).jpg">
+                    <div class="category-overlay">
+                        <h3>INTERNATIONAL TREATMENTS</h3>
+                        <a href="http://127.0.0.1:8000/treatments#international" class="filter-btn" data-filter="international">
+                            View Details
+                            <i class=>⮞</i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="quote">
+            <section class="quote reveal"></section>
+            <h2 class="reveal"></h2>
+            <div class="quote-decoration">✦ ✦ ✦</div>
+            <h2>Every journey requires a break, and every soul deserves peace. Seralyn is a sanctuary where time is devoted not to obligations, but to relaxation, renewal, and the gentle art of self-care.</h2>
+            <p>Luxury Spa & Wellness Experience</p>
+            <div class="quote-gallery">
+                <div class="gallery-card reveal-zoom"><img src="http://127.0.0.1:8000/assets/img/quo1.jpg"></div>
+                <div class="gallery-card reveal-zoom"><img src="http://127.0.0.1:8000/assets/img/quo2.jpg"></div>
+                <div class="gallery-card reveal-zoom"><img src="http://127.0.0.1:8000/assets/img/quo3.jpg"></div>
+            </div>
+        </section>
+
+        <footer>
+    <div class="footer-box">
+        <img src="http://127.0.0.1:8000/assets/img/LOGO.png" class="footer-logo" alt="Seralyn Spa">
+        <p>Premium Spa &amp; Wellness Experience with serenity, beauty, and comfort.</p>
+
+        <div class="footer-social">
+            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+        </div>
+    </div>
+
+    <div class="footer-box">
+        <h3>Menu</h3>
+        <a href="http://127.0.0.1:8000">Home</a>
+        <a href="http://127.0.0.1:8000/gallery">Gallery</a>
+        <a href="http://127.0.0.1:8000/treatments">Treatments</a>
+        <a href="http://127.0.0.1:8000/aboutus">About Us</a>
+    </div>
+
+    <div class="footer-box">
+        <h3>Contact</h3>
+        <a href="#">WhatsApp</a>
+        <a href="#">Email</a>
+        <a href="#">Address</a>
+    </div>
+</footer>
+
+        <a href="https://wa.me/628xxxxxxxxxx" class="wa-btn" target="_blank" title="Chat with us on WhatsApp">
+            <i class="fa-brands fa-whatsapp"></i>
+        </a>
+        <script src="http://127.0.0.1:8000/assets/js/index.js"></script>
+    </body>
+</html>

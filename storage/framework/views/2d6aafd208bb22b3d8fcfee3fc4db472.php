@@ -66,12 +66,6 @@
                                     <a href="<?php echo e(route('customer.reservation.ticket', $reservation->reservation_id)); ?>" class="btn btn-sm btn-outline">
                                         <i class="fa-solid fa-ticket"></i> View Ticket
                                     </a>
-                                    <a
-                                        href="<?php echo e(route('reservation.rebook', $reservation->reservation_id)); ?>"
-                                        class="btn btn-sm btn-outline"
-                                    >
-                                        <i class="fa-solid fa-rotate-left"></i> Rebook
-                                    </a>
                                     <form
                                         action="<?php echo e(route('customer.reservation.cancel', $reservation->reservation_id)); ?>"
                                         method="POST"

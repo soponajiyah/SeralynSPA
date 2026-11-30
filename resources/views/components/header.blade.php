@@ -21,24 +21,27 @@
                 </a>
             @else
                 <a href="{{ route('customer.profile') }}" class="header-account">
-                @if (Auth::user()->foto_profil)
+                    @if (Auth::user()->foto_profil)
 
-                    <img
-                        src="{{ asset('storage/' . Auth::user()->foto_profil) }}"
-                        alt="Profile"
-                        class="header-avatar"
-                    >
+                        <img
+                            src="{{ asset('storage/' . Auth::user()->foto_profil) }}"
+                            alt="Profile"
+                            class="header-avatar"
+                        >
 
-                @else
+                    @else
 
                     <span class="header-avatar-placeholder">
                         {{ strtoupper(substr(Auth::user()->nama, 0, 1)) }}
                     </span>
 
-                @endif
+                    @endif
 
-            </a>
+                </a>
             @endif
+        @else
+            <a href="{{ route('login') }}" class="login-btn">LOGIN</a>
+            <a href="{{ route('register') }}" class="signup-btn">SIGNUP</a>
         @endauth
     </div>
 

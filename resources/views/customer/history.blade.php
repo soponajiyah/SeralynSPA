@@ -76,6 +76,17 @@
                         </span>
                     </div>
 
+                    <div class="row" style="margin-top:12px;">
+                        <div class="btn-group">
+                            <a
+                                href="{{ route('reservation.rebook', $reservation->reservation_id) }}"
+                                class="btn btn-sm btn-outline"
+                            >
+                                <i class="fa-solid fa-rotate-left"></i> Rebook
+                            </a>
+                        </div>
+                    </div>
+
                 </div>
             @endforeach
         </div>

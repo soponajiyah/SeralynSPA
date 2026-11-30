@@ -46,7 +46,21 @@ class ReservationController extends Controller
         string $startTime,
         string $endTime
     ): bool {
-        return !DB::table('reservations as r')
+        return $this->getRoomConflicts(
+            $roomId,
+            $date,
+            $startTime,
+            $endTime
+        )->isEmpty();
+    }
+
+    private function getRoomConflicts(
+        int $roomId,
+        string $date,
+        string $startTime,
+        string $endTime
+    ) {
+        return DB::table('reservations as r')
             ->join(
                 'schedules as s',
                 's.schedule_id',
@@ -63,7 +77,7 @@ class ReservationController extends Controller
             ])
             ->where('s.jam_mulai', '<', $endTime)
             ->where('s.jam_selesai', '>', $startTime)
-            ->exists();
+            ->get();
     }
 
 
@@ -317,16 +331,30 @@ class ReservationController extends Controller
 
             /*
              * CEK BENTROK ROOM
+             * Lock the schedules that would overlap this booking so concurrent
+             * requests cannot create conflicting bookings for the same room,
+             * date and time while we verify and reserve.
              */
 
-            $isAvailable = $this->roomIsAvailable(
+            $overlapStart = $start->format('H:i:s');
+            $overlapEnd = $end->format('H:i:s');
+
+            $overlappingSchedules = DB::table('schedules')
+                ->where('room_id', $room->room_id)
+                ->whereDate('tanggal', $validated['tanggal'])
+                ->where('jam_mulai', '<', $overlapEnd)
+                ->where('jam_selesai', '>', $overlapStart)
+                ->lockForUpdate()
+                ->get();
+
+            $conflicts = $this->getRoomConflicts(
                 $room->room_id,
                 $validated['tanggal'],
-                $start->format('H:i:s'),
-                $end->format('H:i:s')
+                $overlapStart,
+                $overlapEnd
             );
 
-            if (!$isAvailable) {
+            if ($conflicts->isNotEmpty()) {
                 throw ValidationException::withMessages([
                     'room_id' => 'Room sudah terbooking pada waktu tersebut. Silakan pilih room atau jam lain.',
                 ]);
@@ -462,7 +490,8 @@ class ReservationController extends Controller
         ])->orderBy('treatment_id')->get();
 
         $rebookTreatments = $reservation->items()
-            ->load('treatment')
+            ->with('treatment')
+            ->get()
             ->map(function ($item) {
                 return [
                     'id' => $item->treatment->treatment_id,

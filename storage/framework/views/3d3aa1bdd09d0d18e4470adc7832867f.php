@@ -98,6 +98,7 @@
             border: 1px solid #e9e2d9;
             padding: 25px;
             margin-bottom: 20px;
+            border-left: 4px solid #806b57;
         }
 
         .panel--step2 {

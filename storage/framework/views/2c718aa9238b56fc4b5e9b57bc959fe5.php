@@ -21,25 +21,28 @@
                 </a>
             <?php else: ?>
                 <a href="<?php echo e(route('customer.profile')); ?>" class="header-account">
-                <?php if(Auth::user()->foto_profil): ?>
+                    <?php if(Auth::user()->foto_profil): ?>
 
-                    <img
-                        src="<?php echo e(asset('storage/' . Auth::user()->foto_profil)); ?>"
-                        alt="Profile"
-                        class="header-avatar"
-                    >
+                        <img
+                            src="<?php echo e(asset('storage/' . Auth::user()->foto_profil)); ?>"
+                            alt="Profile"
+                            class="header-avatar"
+                        >
 
-                <?php else: ?>
+                    <?php else: ?>
 
                     <span class="header-avatar-placeholder">
                         <?php echo e(strtoupper(substr(Auth::user()->nama, 0, 1))); ?>
 
                     </span>
 
-                <?php endif; ?>
+                    <?php endif; ?>
 
-            </a>
+                </a>
             <?php endif; ?>
+        <?php else: ?>
+            <a href="<?php echo e(route('login')); ?>" class="login-btn">LOGIN</a>
+            <a href="<?php echo e(route('register')); ?>" class="signup-btn">SIGNUP</a>
         <?php endif; ?>
     </div>
 
